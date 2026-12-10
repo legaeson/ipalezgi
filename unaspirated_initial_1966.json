@@ -1,0 +1,500 @@
+{
+  "кал": {
+    "pre1962": "ккал",
+    "aspirated": false,
+    "glosses": [
+      "корова",
+      "зимовище",
+      "зимовка",
+      "зимовье"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "калар": {
+    "pre1962": "ккалар",
+    "aspirated": false,
+    "glosses": [
+      "калар"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "кам": {
+    "pre1962": "ккам",
+    "aspirated": false,
+    "glosses": [
+      "шаг",
+      "силок",
+      "сети",
+      "западня"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "кана": {
+    "pre1962": "ккана",
+    "aspirated": false,
+    "glosses": [
+      "прош. вр. от кун [ккун]"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "кар": {
+    "pre1962": "ккар",
+    "aspirated": false,
+    "glosses": [
+      "болячка",
+      "язва",
+      "околыш"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "каш": {
+    "pre1962": "ккаш",
+    "aspirated": false,
+    "glosses": [
+      "голод",
+      "тяжёлое дыхание"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "кван": {
+    "pre1962": "ккван",
+    "aspirated": false,
+    "glosses": [
+      "ка",
+      "добыча",
+      "выигрыш"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "квев": {
+    "pre1962": "кквев",
+    "aspirated": false,
+    "glosses": [
+      "местн. п. от вуч II"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "квез": {
+    "pre1962": "кквез",
+    "aspirated": false,
+    "glosses": [
+      "дат. п. от вуч II"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "квел": {
+    "pre1962": "кквел",
+    "aspirated": false,
+    "glosses": [
+      "местн. п. от вуч II"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "квелай": {
+    "pre1962": "кквелай",
+    "aspirated": false,
+    "glosses": [
+      "местн. п. от вуч II"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "квяй": {
+    "pre1962": "кквяй",
+    "aspirated": false,
+    "glosses": [
+      "местн. п. от вуч II"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "куг": {
+    "pre1962": "ккуг",
+    "aspirated": false,
+    "glosses": [
+      "повел. ф. от кун"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "кул": {
+    "pre1962": "ккул",
+    "aspirated": false,
+    "glosses": [
+      "веник",
+      "метёлка",
+      "см. кIул"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "кулак": {
+    "pre1962": "ккулак",
+    "aspirated": false,
+    "glosses": [
+      "кулак"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "кун": {
+    "pre1962": "ккун",
+    "aspirated": false,
+    "glosses": [
+      "гореть"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "кур": {
+    "pre1962": "ккур",
+    "aspirated": false,
+    "glosses": [
+      "миска",
+      "глубокая тарелка",
+      "гора"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "куь": {
+    "pre1962": "ккуь",
+    "aspirated": false,
+    "glosses": [
+      "акт. п. от вуч II"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "куьн": {
+    "pre1962": "ккуьн",
+    "aspirated": false,
+    "glosses": [
+      "см. цун II",
+      "почём?"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "куьр": {
+    "pre1962": "ккуьр",
+    "aspirated": false,
+    "glosses": [
+      "хлев"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "пар": {
+    "pre1962": "ппар",
+    "aspirated": false,
+    "glosses": [
+      "груз",
+      "вьюк",
+      "поклажа"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "пара": {
+    "pre1962": "ппара",
+    "aspirated": false,
+    "glosses": [
+      "много"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "пек": {
+    "pre1962": "ппек",
+    "aspirated": false,
+    "glosses": [
+      "тряпка",
+      "одежда",
+      "одеяние"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "пер": {
+    "pre1962": "ппер",
+    "aspirated": false,
+    "glosses": [
+      "лопата",
+      "заступ"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "таб": {
+    "pre1962": "ттаб",
+    "aspirated": false,
+    "glosses": [
+      "ложь",
+      "неправда",
+      "небылица",
+      "измышление"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "тагъ": {
+    "pre1962": "ттагъ",
+    "aspirated": false,
+    "glosses": [
+      "тагъ авун — поджаривать"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "тай": {
+    "pre1962": "ттай",
+    "aspirated": false,
+    "glosses": [
+      "жеребёнок"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "тапарар": {
+    "pre1962": "ттапарар",
+    "aspirated": false,
+    "glosses": [
+      "мы. ч. от таб [ттаб]"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "тапуни": {
+    "pre1962": "ттапуни",
+    "aspirated": false,
+    "glosses": [
+      "акт. п. от таб [ттаб]"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "тар": {
+    "pre1962": "ттар",
+    "aspirated": false,
+    "glosses": [
+      "дерево"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "таяр": {
+    "pre1962": "ттаяр",
+    "aspirated": false,
+    "glosses": [
+      "мн. ч. от тай [ттай]"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "тваз": {
+    "pre1962": "ттваз",
+    "aspirated": false,
+    "glosses": [
+      "целев. ф. от тун I, II [ттун]"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "твайи": {
+    "pre1962": "ттвайи",
+    "aspirated": false,
+    "glosses": [
+      "прич. от тун I [ттун]"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "тум": {
+    "pre1962": "ттум",
+    "aspirated": false,
+    "glosses": [
+      "хвост"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "тун": {
+    "pre1962": "ттун",
+    "aspirated": false,
+    "glosses": [
+      "класть",
+      "вставлять",
+      "помещать",
+      "совать"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "тур": {
+    "pre1962": "ттур",
+    "aspirated": false,
+    "glosses": [
+      "повел. ф. от тун [ттун] I, II"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "чам": {
+    "pre1962": "ччам",
+    "aspirated": false,
+    "glosses": [
+      "жених",
+      "новобрачный"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "чамар": {
+    "pre1962": "ччамар",
+    "aspirated": false,
+    "glosses": [
+      "мн. ч. от чам [ччам]"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "чан": {
+    "pre1962": "ччан",
+    "aspirated": false,
+    "glosses": [
+      "душа"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "чара": {
+    "pre1962": "ччара",
+    "aspirated": false,
+    "glosses": [
+      "отдельный",
+      "обособленный",
+      "отчуждённый"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "чеб": {
+    "pre1962": "ччеб",
+    "aspirated": false,
+    "glosses": [
+      "глина"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "чепеда": {
+    "pre1962": "ччепеда",
+    "aspirated": false,
+    "glosses": [
+      "местн. п. от чеб [ччеб]"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "чепеди": {
+    "pre1962": "ччепеди",
+    "aspirated": false,
+    "glosses": [
+      "акт. п. от чеб [ччеб]"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "чепер": {
+    "pre1962": "ччепер",
+    "aspirated": false,
+    "glosses": [
+      "мн. ч. от чеб [ччеб]"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "чил": {
+    "pre1962": "ччил",
+    "aspirated": false,
+    "glosses": [
+      "земля",
+      "почва"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "чимиз": {
+    "pre1962": "ччимиз",
+    "aspirated": false,
+    "glosses": [
+      "целев. ф. от чимун [ччимун]"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "чимиз-чимиз": {
+    "pre1962": "ччимиз-ччимиз",
+    "aspirated": false,
+    "glosses": [
+      "впихивая",
+      "втискивая",
+      "надавливая"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "чимун": {
+    "pre1962": "ччимун",
+    "aspirated": false,
+    "glosses": [
+      "давить",
+      "прессовать",
+      "вталкивать"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "чин": {
+    "pre1962": "ччин",
+    "aspirated": false,
+    "glosses": [
+      "лицо",
+      "физиономия",
+      "лик"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  },
+  "чинер": {
+    "pre1962": "ччинер",
+    "aspirated": false,
+    "glosses": [
+      "джин",
+      "черт",
+      "бес"
+    ],
+    "has_aspirated_pair": false,
+    "source": "1966"
+  },
+  "чуру": {
+    "pre1962": "ччуру",
+    "aspirated": false,
+    "glosses": [
+      "борода"
+    ],
+    "has_aspirated_pair": true,
+    "source": "1966"
+  }
+}

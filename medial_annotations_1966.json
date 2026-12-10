@@ -1,0 +1,250 @@
+{
+  "акадрын": {
+    "phonetic": "акhадрын",
+    "glosses": [
+      "см. акадарун"
+    ],
+    "type": "aspirated_medial"
+  },
+  "акахьун": {
+    "phonetic": "аккахьун",
+    "glosses": [
+      "см. акъахун I"
+    ],
+    "type": "unaspirated_medial",
+    "variants": [
+      {
+        "phonetic": "аккахьун",
+        "glosses": [
+          "см. акъахун I"
+        ]
+      },
+      {
+        "phonetic": "акhахьун",
+        "glosses": [
+          "смешиваться"
+        ]
+      }
+    ]
+  },
+  "акур": {
+    "phonetic": "аккур",
+    "glosses": [
+      "прич. прош. вр. от акун"
+    ],
+    "type": "unaspirated_medial"
+  },
+  "акъачун": {
+    "phonetic": "акъачhун",
+    "glosses": [
+      "см. акъашун"
+    ],
+    "type": "aspirated_medial"
+  },
+  "бермек": {
+    "phonetic": "бермекh",
+    "glosses": [
+      "см. бармак"
+    ],
+    "type": "aspirated_medial"
+  },
+  "быгъыц": {
+    "phonetic": "быгъыцh",
+    "glosses": [
+      "см. бугъуц"
+    ],
+    "type": "aspirated_medial"
+  },
+  "вычиз": {
+    "phonetic": "вычhиз",
+    "glosses": [
+      "см. вучиз"
+    ],
+    "type": "aspirated_medial"
+  },
+  "галчикун": {
+    "phonetic": "галчикhун",
+    "glosses": [
+      "см. галчукун"
+    ],
+    "type": "aspirated_medial"
+  },
+  "гатдар": {
+    "phonetic": "гатhдаар",
+    "glosses": [
+      "см. гатфар"
+    ],
+    "type": "aspirated_medial"
+  },
+  "гаторар": {
+    "phonetic": "гатhорар",
+    "glosses": [
+      "см. гатфар"
+    ],
+    "type": "aspirated_medial"
+  },
+  "гатхьвар": {
+    "phonetic": "гатhхьвар",
+    "glosses": [
+      "см. гатфар"
+    ],
+    "type": "aspirated_medial"
+  },
+  "гатын": {
+    "phonetic": "гатhын",
+    "glosses": [
+      "см. гатун"
+    ],
+    "type": "aspirated_medial"
+  },
+  "гуьгуьрт": {
+    "phonetic": "гуьгуьртh",
+    "glosses": [
+      "см. гугурт"
+    ],
+    "type": "aspirated_medial"
+  },
+  "гъалчин": {
+    "phonetic": "гъалчhин",
+    "glosses": [
+      "см. гьалчун"
+    ],
+    "type": "aspirated_medial"
+  },
+  "гьеч": {
+    "phonetic": "гьечh",
+    "glosses": [
+      "см. гьич"
+    ],
+    "type": "aspirated_medial"
+  },
+  "даркел": {
+    "phonetic": "даркhел",
+    "glosses": [
+      "см. даркал"
+    ],
+    "type": "aspirated_medial"
+  },
+  "дергец": {
+    "phonetic": "дергецh",
+    "glosses": [
+      "см. дергес"
+    ],
+    "type": "aspirated_medial"
+  },
+  "дуьргец": {
+    "phonetic": "дуьргецh",
+    "glosses": [
+      "см. дергес"
+    ],
+    "type": "aspirated_medial"
+  },
+  "какырын": {
+    "phonetic": "кhакhырын",
+    "glosses": [
+      "см. какурун"
+    ],
+    "type": "aspirated_medial"
+  },
+  "калчукун": {
+    "phonetic": "калчукhун",
+    "glosses": [
+      "см. галчукун"
+    ],
+    "type": "aspirated_medial"
+  },
+  "кук": {
+    "phonetic": "кhукh",
+    "glosses": [
+      "см. кIукI"
+    ],
+    "type": "aspirated_medial"
+  },
+  "папах": {
+    "phonetic": "пhапhах",
+    "glosses": [
+      "см. бапIах"
+    ],
+    "type": "aspirated_medial"
+  },
+  "пармак": {
+    "phonetic": "пармакh",
+    "glosses": [
+      "см. бармак"
+    ],
+    "type": "aspirated_medial"
+  },
+  "тарт": {
+    "phonetic": "тhартh",
+    "glosses": [
+      "см. гьерт"
+    ],
+    "type": "aspirated_medial"
+  },
+  "теке": {
+    "phonetic": "тhекhе",
+    "glosses": [
+      "козел больших размеров со скрещивающимися рогами",
+      "козел-вожак стада"
+    ],
+    "type": "aspirated_medial"
+  },
+  "теркел": {
+    "phonetic": "теркhел",
+    "glosses": [
+      "см. даркал"
+    ],
+    "type": "aspirated_medial"
+  },
+  "терт": {
+    "phonetic": "тhертh",
+    "glosses": [
+      "см. гьерт"
+    ],
+    "type": "aspirated_medial"
+  },
+  "уьрт": {
+    "phonetic": "уьртh",
+    "glosses": [
+      "см. вирт"
+    ],
+    "type": "aspirated_medial"
+  },
+  "уьч": {
+    "phonetic": "уьчh",
+    "glosses": [
+      "см. вич"
+    ],
+    "type": "aspirated_medial"
+  },
+  "хапак": {
+    "phonetic": "хапакh",
+    "glosses": [
+      "серп"
+    ],
+    "type": "aspirated_medial"
+  },
+  "хьатфар": {
+    "phonetic": "хьатhфар",
+    "glosses": [
+      "см. гатфар"
+    ],
+    "type": "aspirated_medial"
+  },
+  "чимиз-чимиз": {
+    "phonetic": "ччимиз-ччимиз",
+    "glosses": [
+      "впихивая",
+      "втискивая",
+      "надавливая"
+    ],
+    "type": "unaspirated_medial"
+  },
+  "чипкар": {
+    "phonetic": "чhипкhар",
+    "glosses": [
+      "качели"
+    ],
+    "type": "aspirated_medial"
+  }
+}

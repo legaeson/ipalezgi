@@ -1,0 +1,241 @@
+{
+  "акадрын": {
+    "phonetic": "акhадрын",
+    "aspirated": true,
+    "glosses": [
+      "см. акIадарун"
+    ]
+  },
+  "акахьун": {
+    "phonetic": "акhахьун",
+    "aspirated": true,
+    "glosses": [
+      "смешиваться"
+    ]
+  },
+  "акъачун": {
+    "phonetic": "акъачhун",
+    "aspirated": true,
+    "glosses": [
+      "см. акъашун"
+    ]
+  },
+  "бермек": {
+    "phonetic": "бермекh",
+    "aspirated": true,
+    "glosses": [
+      "см. бармак"
+    ]
+  },
+  "быгъыц": {
+    "phonetic": "быгъыцh",
+    "aspirated": true,
+    "glosses": [
+      "см. бугъуц"
+    ]
+  },
+  "вычиз": {
+    "phonetic": "вычhиз",
+    "aspirated": true,
+    "glosses": [
+      "см. вучиз"
+    ]
+  },
+  "галчикун": {
+    "phonetic": "галчикhун",
+    "aspirated": true,
+    "glosses": [
+      "см. галчукун"
+    ]
+  },
+  "гатдар": {
+    "phonetic": "гатhдаар",
+    "aspirated": true,
+    "glosses": [
+      "см. гатфар"
+    ]
+  },
+  "гаторар": {
+    "phonetic": "гатhорар",
+    "aspirated": true,
+    "glosses": [
+      "см. гатфар"
+    ]
+  },
+  "гатхьвар": {
+    "phonetic": "гатhхьвар",
+    "aspirated": true,
+    "glosses": [
+      "см. гатфар"
+    ]
+  },
+  "гатын": {
+    "phonetic": "гатhын",
+    "aspirated": true,
+    "glosses": [
+      "см. гатун"
+    ]
+  },
+  "гуьгуьрт": {
+    "phonetic": "гуьгуьртh",
+    "aspirated": true,
+    "glosses": [
+      "см. гугурт"
+    ]
+  },
+  "гъалчин": {
+    "phonetic": "гъалчhин",
+    "aspirated": true,
+    "glosses": [
+      "см. гьалчун"
+    ]
+  },
+  "гьеч": {
+    "phonetic": "гьечh",
+    "aspirated": true,
+    "glosses": [
+      "см. гьич"
+    ]
+  },
+  "даркел": {
+    "phonetic": "даркhел",
+    "aspirated": true,
+    "glosses": [
+      "см. даркал"
+    ]
+  },
+  "дергец": {
+    "phonetic": "дергецh",
+    "aspirated": true,
+    "glosses": [
+      "см. дергес"
+    ]
+  },
+  "дуьргец": {
+    "phonetic": "дуьргецh",
+    "aspirated": true,
+    "glosses": [
+      "см. дергес"
+    ]
+  },
+  "какырын": {
+    "phonetic": "кhакhырын",
+    "aspirated": true,
+    "glosses": [
+      "см. какурун"
+    ]
+  },
+  "калчукун": {
+    "phonetic": "калчукhун",
+    "aspirated": true,
+    "glosses": [
+      "см. галчукун"
+    ]
+  },
+  "кичи": {
+    "phonetic": "кhичи",
+    "aspirated": true,
+    "glosses": [
+      "см. гижи"
+    ]
+  },
+  "кук": {
+    "phonetic": "кhукh",
+    "aspirated": true,
+    "glosses": [
+      "см. кIукI"
+    ]
+  },
+  "кур": {
+    "phonetic": "кhур",
+    "aspirated": true,
+    "glosses": [
+      "слепой"
+    ]
+  },
+  "кутын": {
+    "phonetic": "кhутын",
+    "aspirated": true,
+    "glosses": [
+      "см. кутун"
+    ]
+  },
+  "папах": {
+    "phonetic": "пhапhах",
+    "aspirated": true,
+    "glosses": [
+      "см. бапIах"
+    ]
+  },
+  "пармак": {
+    "phonetic": "пармакh",
+    "aspirated": true,
+    "glosses": [
+      "см. бармак"
+    ]
+  },
+  "тарт": {
+    "phonetic": "тhартh",
+    "aspirated": true,
+    "glosses": [
+      "см. гьерт"
+    ]
+  },
+  "теке": {
+    "phonetic": "тhекhе",
+    "aspirated": true,
+    "glosses": [
+      "козел больших размеров со скрещивающимися рогами",
+      "козел-вожак стада"
+    ]
+  },
+  "теркел": {
+    "phonetic": "теркhел",
+    "aspirated": true,
+    "glosses": [
+      "см. даркал"
+    ]
+  },
+  "терт": {
+    "phonetic": "тhертh",
+    "aspirated": true,
+    "glosses": [
+      "см. гьерт"
+    ]
+  },
+  "уьрт": {
+    "phonetic": "уьртh",
+    "aspirated": true,
+    "glosses": [
+      "см. вирт"
+    ]
+  },
+  "уьч": {
+    "phonetic": "уьчh",
+    "aspirated": true,
+    "glosses": [
+      "см. вич"
+    ]
+  },
+  "хапак": {
+    "phonetic": "хапакh",
+    "aspirated": true,
+    "glosses": [
+      "серп"
+    ]
+  },
+  "хьатфар": {
+    "phonetic": "хьатhфар",
+    "aspirated": true,
+    "glosses": [
+      "см. гатфар"
+    ]
+  },
+  "чипкар": {
+    "phonetic": "чhипкhар",
+    "aspirated": true,
+    "glosses": [
+      "качели"
+    ]
+  }
+}
