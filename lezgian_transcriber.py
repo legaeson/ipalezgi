@@ -101,13 +101,16 @@ UVULARS: Set[str] = {"q", "qʰ", "q’", "qʷ", "qʰʷ", "q’ʷ", "ʁ", "ʁʷ",
 SONORANTS: Set[str] = {"l", "r", "m", "n"}
 
 # Заместительное удлинение в глаголе «ягъун» и превербных производных (3.2.1.2, 5.12)
-YAGHUN_CONSONANT_SUFFIXES: Set[str] = {
-    "завай", "зава", "замай", "зама",
-    "навай", "нвай", "нава", "нва",
-    "намаз", "нама", "на",
-    "далди", "дай", "да",
-    "мир", "рай", "тӀа", "ни",
+YAGHUN_BARE_SUFFIXES: Set[str] = {
+    "завай", "зава", "завач", "завани", "заватӀа", "завайди",
+    "замай", "зама", "замач",
+    "навай", "нвай", "нава", "нва", "навач", "нвач", "навани", "навайди",
+    "намаз", "нама", "на", "нач", "нани", "натӀа",
+    "далди", "дай", "дайди", "да", "дач", "дани", "датӀа",
+    "мир", "рай",
 }
+
+YAGHUN_PREVERB_SUFFIXES: Set[str] = YAGHUN_BARE_SUFFIXES | {"тӀа", "ни"}
 
 YAGHUN_PREVERB_STEMS: Tuple[str, ...] = (
     "кя", "эля", "геля", "хкя", "экӀя", "эця", "гвя", "акя", "галя", "аля"
@@ -134,6 +137,12 @@ NEUTRAL_CASE_SUFFIXES: List[str] = sorted(
     reverse=True,
 )
 
+# Суффиксы синкопированного мн. ч. косвенной основы (-ар-и > -р-и) — только после >=2 гласных
+PLURAL_SYNC_RI_SUFFIXES: Set[str] = {
+    "рилай", "рикай", "рихъай", "ривай", "ривди",
+    "риз", "рин", "рай", "рал", "рихъ", "рив", "рик", "ри",
+}
+
 NEUTRAL_VERB_SUFFIXES: List[str] = sorted(
     [
         "завай", "зава", "звай", "зва",
@@ -145,6 +154,20 @@ NEUTRAL_VERB_SUFFIXES: List[str] = sorted(
     reverse=True,
 )
 
+MONOSYLLABIC_DA_VERBS: Set[str] = {
+    "фи", "же", "гу", "къве", "я", "кьа", "не", "тӀуь", "хъва", "ку", "къа", "ца", "ча", "хьа",
+}
+
+MONOSYLLABIC_NI_VOWEL_STEMS: Set[str] = {
+    "за", "ва", "ча", "я", "а", "и", "гьа", "са", "ви", "зи", "чи", "куь",
+}
+
+NON_ENCLITIC_NI_WORDS: Set[str] = {
+    "мани", "пӀини", "къени", "афни", "чини", "хъени", "няни",
+}
+
+WEAK_CVC_VERB_ROOTS: Set[str] = {"кат"}
+
 STRESS_ATTRACTING_SUFFIXES: Tuple[str, ...] = ("лу", "суз", "дар", "кар")
 NON_SUFFIX_KAR_DAR: Set[str] = {
     "аскар", "инкар", "гьайдар", "идар", "садар", "кадар", "гадар", "хкадар", "бейкар",
@@ -154,30 +177,61 @@ BEJ_SECOND_STRESS: Set[str] = {"бейкар", "бейабур", "бейкеф"}
 INITIAL_STRESS_STEMS: Set[str] = {
     "гьужум", "асул", "шегьер", "гамиш", "няни", "сабур", "суьгьуьр",
     "фагьум", "фикир", "фяле", "шиир", "баде", "амма", "белки", "гила",
-    "гьатта", "нагагь", "эгер", "хейлин", "иллаки", "гадар", "хкадар",
+    "гьатта", "нагагь", "неинки", "эгер", "хейлин", "иллаки", "гьаяман",
+    "гадар", "хкадар", "цӀайлапан", "хашперес", "агъсакьал", "дишегьли",
+    "ягъадаш", "нарази", "машаллагь", "баркаллагь", "валлагь", "иншаллагь",
+    "алла", "амин", "аферин", "башуьсте", "вара",
 }
 
 LATE_STRESS_STEMS: Dict[str, int] = {
-    "истисмар": 2,
-    "гьахъикъат": 2,
-    "иштирак": 2,
+    # 3-й слог (индекс 2) — §6.1.2 (115–118)
+    "гьахъикъи": 2, "тарихи": 2, "эбеди": 2, "умуми": 2,
+    "гьахъикъат": 2, "тӀебиат": 2, "тешкилат": 2, "тербият": 2,
+    "зулумат": 2, "зиярат": 2, "вилайат": 2, "вилая́т": 2, "гьукумат": 2,
+    "ихтият": 2, "ихтияж": 2, "имтигьан": 2, "инкъилаб": 2,
+    "истисмар": 2, "иштирак": 2,
+    "барабар": 2, "дердисер": 2, "жегьеннем": 2, "тӀуьруькьуьм": 2,
+    "пайгъамбар": 2, "фендигар": 2,
+    # 4-й слог (индекс 3) — §6.1.2 (119)
+    "дуланажагъ": 3, "ватанперес": 3, "алишвериш": 3,
+    "гьамишалугъ": 3, "эдебият": 3, "саламалейкум": 3,
 }
 
 PRE1962_DOUBLES: Set[str] = {"кк", "пп", "тт", "цц", "чч"}
 TRUE_GEMINATE_STEMS: Tuple[str, ...] = (
     "гьатта", "иттифакь", "муддат", "гьадди", "гьисс", "леббе"
 )
-PRE1962_MEDIAL_STEMS: Tuple[str, ...] = (
-    "аттун", "гаттун", "гьаттун", "несигьаттун", "къуччагъ", "паччагь"
+
+# Срединные непридыхательные в начале 2-го слога (§5.2 + слова со срединными диграфами до 1962 г.)
+MEDIAL_UNASPIRATED_SECOND_ONSET_STEMS: Tuple[str, ...] = (
+    # Глаголы и заимствования со срединным диграфом до 1962 г.
+    "атун", "атана", "атай", "атаз", "атанва", "атада", "атарай", "атамир", "атиз",
+    "гатун", "гатана", "гатай", "гатаз", "гатанва", "гатада", "гатиз",
+    "гьатун", "гьатана", "гьатай", "гьатаз", "гьатзава", "гьатна", "гьатиз",
+    "пачагь", "къучагъ",
+    # §5.2: /p/ (еб, раб, риб, яб, паб, чеб, гъаб, таб, къаб, себ, руб)
+    "епе", "рапа", "рипе", "япа", "папар", "папаз", "папан", "папав", "папал",
+    "чепе", "гъапа", "тапа", "къапа", "сепе", "рупа",
+    # §5.2: /k/ (муг, пагв, мег, руг, тагв, кваг, цегв, серг)
+    "мука", "паква", "меке", "руква", "таква", "кваква", "цекве", "серке",
+    # §5.2: /t/ (гад, яд, пад, гъед, туьд, гъуд, рад, мед, кард, къвед, фид, чад)
+    "гатар", "гатари", "ята", "пата", "гъете", "туьте", "гъута", "рата",
+    "метер", "метери", "картар", "картари", "къвете", "фите", "чата",
+    # §5.2: /ts/ (мез, варз, мурз, цаз, къаз)
+    "меце", "варца", "мурца", "цаца", "къаца",
+    # §5.2: /tʃ/ (саж, раж, мажв)
+    "сача", "рача", "мачва",
 )
 
 # Регулярные выражения для ускорения обработки
-RE_PALOCHKA = re.compile(r"([кптцчКПТЦЧ])[IІі1l!Ӏӏ]")
+RE_PALOCHKA = re.compile(r"([кптцчКПТЦЧ])[IІі1lӀӏ]")
+RE_PALOCHKA_EXCL = re.compile(r"([кптцчКПТЦЧ])!(?=[А-Яа-яЁё])")
 RE_BASE_PH = re.compile(r"[ʲʷᶣ\u0303]")
 RE_PROTECTED_W_1 = re.compile(r"(вал|вил|вди|вай|ви)(?:ди|да|ни|ла|тӀа|ай|аз|ал|ак|ахъ|ав|ар|ер|и|ин|из|елди)?$")
 RE_PROTECTED_W_2 = re.compile(r"(зва|зма|нва|нма)[а-яёӀ]*$")
 RE_PROTECTED_WAL = re.compile(r"вал(?:ди|да|ни|ла|тӀа|ай|аз|ал|ак|ахъ|ав|е[а-яёӀ]*|и[а-яёӀ]*)$")
-RE_CYR_VOWEL = re.compile(r"уь|[аеиуэюяыо]")
+RE_CYR_VOWEL = re.compile(r"уь|аа|яя|[аеиуэюяыо]")
+RE_CYR_CONS_UNIT = re.compile(r"(?:гъ|гь|къ|кь|кӀ|пӀ|тӀ|хъ|хь|цӀ|чӀ|[бвгджзйклмнпрстфхцчшщъ])в?")
 RE_PARA_ALLOWED = re.compile(r"^(вал|вил[а-яӀ]*|бур|буру[а-яӀ]*|ни)?$")
 RE_TOKEN = re.compile(r"[А-Яа-яЁёӀ\u0301]+(?:-[А-Яа-яЁёӀ\u0301]+)*")
 RE_LATIN_FIRST_LOWER = re.compile(r"[a-zæçäëïöüàèìòùỳ]")
@@ -837,8 +891,10 @@ class TextTranscription:
 # =============================================================================
 
 def normalize_palochka(text: str) -> str:
-    """Приводит варианты палочки (I, І, і, 1, ӏ) после к, п, т, ц, ч к U+04C0 (Ӏ)."""
-    return RE_PALOCHKA.sub(r"\1Ӏ", text).replace("ӏ", "Ӏ")
+    """Приводит варианты палочки (I, І, і, 1, ӏ, и '!' внутри слова) после к, п, т, ц, ч к U+04C0 (Ӏ)."""
+    text = RE_PALOCHKA.sub(r"\1Ӏ", text)
+    text = RE_PALOCHKA_EXCL.sub(r"\1Ӏ", text)
+    return text.replace("ӏ", "Ӏ")
 
 
 def base_ph(ph: str) -> str:
@@ -904,7 +960,7 @@ def is_russian_loan(
     for i, ch in enumerate(word_clean):
         if (
             ch == "ъ"
-            and (i == 0 or word_clean[i - 1] not in "кх")
+            and (i == 0 or word_clean[i - 1] not in "гкх")
             and i + 1 < len(word_clean)
             and word_clean[i + 1] in "еёюя"
         ):
@@ -1171,7 +1227,7 @@ def tokenize_lezgian(
         if dig in DIGRAPHS:
             ph = DIGRAPHS[dig]
             tokens.append(ph)
-            if manual_stress_char_idx in (i, i + 1) and is_vowel(ph):
+            if manual_stress_char_idx in (clean_offset, clean_offset + 1) and is_vowel(ph):
                 manual_stress_vowel_idx = len(tokens) - 1
             prev_was_standalone_soft_sign = False
             i += 2
@@ -1180,7 +1236,7 @@ def tokenize_lezgian(
 
         if dig == "аа":
             tokens.append("aː")
-            if manual_stress_char_idx in (i, i + 1):
+            if manual_stress_char_idx in (clean_offset, clean_offset + 1):
                 manual_stress_vowel_idx = len(tokens) - 1
             prev_was_standalone_soft_sign = False
             i += 2
@@ -1189,7 +1245,7 @@ def tokenize_lezgian(
 
         if dig == "яя" and i > 0 and not prev_is_vowel and not prev_was_standalone_soft_sign:
             tokens.append("æː")
-            if manual_stress_char_idx in (i, i + 1):
+            if manual_stress_char_idx in (clean_offset, clean_offset + 1):
                 manual_stress_vowel_idx = len(tokens) - 1
             prev_was_standalone_soft_sign = False
             i += 2
@@ -1203,7 +1259,7 @@ def tokenize_lezgian(
                 tokens.extend(["j", "e"])
             else:
                 tokens.append("e")
-            if manual_stress_char_idx == i:
+            if manual_stress_char_idx == clean_offset:
                 manual_stress_vowel_idx = len(tokens) - 1
             prev_was_standalone_soft_sign = False
         elif ch == "э":
@@ -1211,32 +1267,32 @@ def tokenize_lezgian(
                 tokens.append("e")
             else:
                 tokens.extend(["ʔ", "e"])
-            if manual_stress_char_idx == i:
+            if manual_stress_char_idx == clean_offset:
                 manual_stress_vowel_idx = len(tokens) - 1
             prev_was_standalone_soft_sign = False
         elif ch == "я":
-            if i == 0 or prev_is_vowel or prev_was_standalone_soft_sign:
+            if i == 0 or prev_is_vowel or prev_is_glottal or prev_was_standalone_soft_sign:
                 tokens.extend(["j", "a"])
             else:
                 tokens.append("æ")
-            if manual_stress_char_idx == i:
+            if manual_stress_char_idx == clean_offset:
                 manual_stress_vowel_idx = len(tokens) - 1
             prev_was_standalone_soft_sign = False
         elif ch == "ю":
             tokens.extend(["j", "u"])
-            if manual_stress_char_idx == i:
+            if manual_stress_char_idx == clean_offset:
                 manual_stress_vowel_idx = len(tokens) - 1
             prev_was_standalone_soft_sign = False
         elif ch == "ь":
             prev_was_standalone_soft_sign = True
         elif ch == "ы":
             tokens.append("ɨ")
-            if manual_stress_char_idx == i:
+            if manual_stress_char_idx == clean_offset:
                 manual_stress_vowel_idx = len(tokens) - 1
             prev_was_standalone_soft_sign = False
         elif ch == "о":
             tokens.append("o")
-            if manual_stress_char_idx == i:
+            if manual_stress_char_idx == clean_offset:
                 manual_stress_vowel_idx = len(tokens) - 1
             prev_was_standalone_soft_sign = False
         elif ch in SINGLE_LETTERS:
@@ -1244,7 +1300,7 @@ def tokenize_lezgian(
             tokens.append(ph)
             if ch == "в" and clean_offset in protected_char_w:
                 protected_token_w.add(len(tokens) - 1)
-            if manual_stress_char_idx == i and is_vowel(ph):
+            if manual_stress_char_idx == clean_offset and is_vowel(ph):
                 manual_stress_vowel_idx = len(tokens) - 1
             prev_was_standalone_soft_sign = False
         else:
@@ -1288,6 +1344,23 @@ def apply_labialization(tokens: Sequence[str], protected_token_w: Set[int]) -> T
     return merged, index_map
 
 
+def _ends_with_consonant_cluster(s: str) -> bool:
+    """Проверяет, оканчивается ли основа на кластер >= 2 фонологических согласных (с учётом диграфов)."""
+    last_v_end = 0
+    for m in RE_CYR_VOWEL.finditer(s):
+        last_v_end = m.end()
+    tail = s[last_v_end:]
+    if not tail:
+        return False
+    return len(RE_CYR_CONS_UNIT.findall(tail)) >= 2
+
+
+def _ends_with_cyr_vowel(s: str) -> bool:
+    if not s:
+        return False
+    return s.endswith("уь") or s[-1] in "аеиуэюяыо"
+
+
 def predict_stress_index(word_clean: str, tokens: Sequence[str]) -> Optional[int]:
     """Предсказывает индекс ударного гласного (2-й слог основы, суффиксы, префикс бей-, исключения)."""
     vowel_indices = [i for i, t in enumerate(tokens) if is_vowel(t)]
@@ -1301,19 +1374,42 @@ def predict_stress_index(word_clean: str, tokens: Sequence[str]) -> Optional[int
     while changed:
         changed = False
         for suf in NEUTRAL_CASE_SUFFIXES:
-            if stem.endswith(suf) and len(stem) > len(suf):
-                cand = stem[: -len(suf)]
-                if RE_CYR_VOWEL.search(cand):
-                    stem = cand
-                    changed = True
-                    break
+            if not (stem.endswith(suf) and len(stem) > len(suf)):
+                continue
+            cand = stem[: -len(suf)]
+            cand_v_count = len(RE_CYR_VOWEL.findall(cand))
+            if cand_v_count == 0:
+                continue
+            # Синкопированное -р-и* бывает только после многосложных основ (>= 2 гласных)
+            if suf in PLURAL_SYNC_RI_SUFFIXES and cand_v_count < 2:
+                continue
+            # Защита корней на -ни (мани, пӀини, къени, афни, чини)
+            if suf == "ни" and cand_v_count == 1:
+                if stem in NON_ENCLITIC_NI_WORDS:
+                    continue
+                if _ends_with_cyr_vowel(cand) and cand not in MONOSYLLABIC_NI_VOWEL_STEMS:
+                    continue
+            stem = cand
+            changed = True
+            break
 
     for suf in NEUTRAL_VERB_SUFFIXES:
-        if stem.endswith(suf) and len(stem) > len(suf):
-            cand = stem[: -len(suf)]
-            if RE_CYR_VOWEL.search(cand):
-                stem = cand
-                break
+        if not (stem.endswith(suf) and len(stem) > len(suf)):
+            continue
+        cand = stem[: -len(suf)]
+        cand_v_count = len(RE_CYR_VOWEL.findall(cand))
+        if cand_v_count == 0:
+            continue
+        # В односложных сильных глаголах -у́н/-и́з ударны (§6.2.1); нейтральны на CVCC и многосложных
+        if suf in ("ун", "из") and cand_v_count == 1:
+            if not _ends_with_consonant_cluster(cand) and cand not in WEAK_CVC_VERB_ROOTS:
+                continue
+        # Защита неглагольных слов на -да (гада, ада, сада, вада)
+        if suf == "да" and cand_v_count == 1 and _ends_with_cyr_vowel(cand):
+            if cand not in MONOSYLLABIC_DA_VERBS:
+                continue
+        stem = cand
+        break
 
     stem_vowels_raw = len(RE_CYR_VOWEL.findall(stem))
 
@@ -1344,10 +1440,10 @@ def apply_yaghun_lengthening(
     """Заместительное удлинение /aː/, /æː/ в формах глагола «ягъун» и его превербных производных."""
     res = list(tokens)
 
-    # 1. «ягъун» с суффиксами на согласный (отдельную связку «я» не удлиняем)
+    # 1. «ягъун» с суффиксами на согласный (связку «я», «яни», «ятӀа» не удлиняем)
     if word_clean.startswith("я") and len(word_clean) > 1:
         rest = word_clean[1:]
-        if rest in YAGHUN_CONSONANT_SUFFIXES and len(res) >= 2 and res[0] == "j" and res[1] == "a":
+        if rest in YAGHUN_BARE_SUFFIXES and len(res) >= 2 and res[0] == "j" and res[1] == "a":
             res[1] = "aː"
             if rules is not None:
                 rules.add("удлин. (-ягъун)")
@@ -1356,7 +1452,7 @@ def apply_yaghun_lengthening(
     # 2. Превербные основы на -я- (нулевой императив или суффиксы на согласный)
     for stem in YAGHUN_PREVERB_STEMS:
         if word_clean == stem or (
-            word_clean.startswith(stem) and word_clean[len(stem) :] in YAGHUN_CONSONANT_SUFFIXES
+            word_clean.startswith(stem) and word_clean[len(stem) :] in YAGHUN_PREVERB_SUFFIXES
         ):
             if "æ" in res:
                 res[res.index("æ")] = "æː"
@@ -1372,20 +1468,20 @@ def apply_pretonic_syncope(
     stress_idx: Optional[int],
     rules: Optional[Set[str]] = None,
     allow_sonorant: bool = True,
-) -> Tuple[List[str], Optional[int]]:
-    """Предударная синкопа /i, u, y/ между глухими шумными и (опционально) перед сонантами."""
+) -> Tuple[List[str], Optional[int], Optional[int]]:
+    """Предударная синкопа /i, u, y/. Возвращает (tokens, stress_idx, removed_v_idx)."""
     vowel_indices = [i for i, t in enumerate(tokens) if is_vowel(t)]
     if stress_idx is None or len(vowel_indices) < 2 or stress_idx != vowel_indices[1]:
-        return list(tokens), stress_idx
+        return list(tokens), stress_idx, None
 
     v_idx = vowel_indices[0]
     v = tokens[v_idx]
     if v not in HIGH_VOWELS or v_idx == 0:
-        return list(tokens), stress_idx
+        return list(tokens), stress_idx, None
 
     c1 = tokens[v_idx - 1]
     if not is_voiceless_obstruent(c1):
-        return list(tokens), stress_idx
+        return list(tokens), stress_idx, None
 
     is_sonorant_syncope = False
     c2: Optional[str] = None
@@ -1398,13 +1494,13 @@ def apply_pretonic_syncope(
     elif allow_sonorant and v_idx == 1 and v_idx + 2 == stress_idx and tokens[v_idx + 1] in SONORANTS:
         is_sonorant_syncope = True
     else:
-        return list(tokens), stress_idx
+        return list(tokens), stress_idx, None
 
     if not is_sonorant_syncope and c2 is not None and is_voiceless_fricative(c1) and is_voiceless_fricative(c2):
-        return list(tokens), stress_idx
+        return list(tokens), stress_idx, None
 
     if not is_sonorant_syncope and c2 is not None and base_ph(c1) in EJECTIVES and base_ph(c2) in ASPIRABLE:
-        return list(tokens), stress_idx
+        return list(tokens), stress_idx, None
 
     sec = ""
     if v == "i":
@@ -1418,7 +1514,7 @@ def apply_pretonic_syncope(
     new_tokens = list(tokens[: v_idx - 1]) + [new_c1] + list(tokens[v_idx + 1 :])
     if rules is not None:
         rules.add("синкопа (сон.)" if is_sonorant_syncope else "синкопа")
-    return new_tokens, stress_idx - 1
+    return new_tokens, stress_idx - 1, v_idx
 
 
 def apply_aspiration_rules(
@@ -1428,12 +1524,15 @@ def apply_aspiration_rules(
     forced_unaspirated_indices: Optional[Set[int]] = None,
     rules: Optional[Set[str]] = None,
     forced_aspirated_indices: Optional[Set[int]] = None,
+    default_medial_aspiration: bool = True,
 ) -> List[str]:
-    """Применяет фонотактические правила придыхания 4.3.1–4.3.4 и явные пометы 1966 г."""
+    """Применяет фонотактические правила придыхания 4.3.1–4.3.4, дефолт и явные пометы 1966 г."""
     vowel_indices = [i for i, t in enumerate(tokens) if is_vowel(t)]
     second_syllable_onset: Optional[int] = None
-    if len(vowel_indices) >= 2 and vowel_indices[1] - vowel_indices[0] == 2:
-        second_syllable_onset = vowel_indices[0] + 1
+    if len(vowel_indices) >= 2 and vowel_indices[1] > vowel_indices[0] + 1:
+        cand_onset = vowel_indices[1] - 1
+        if not is_vowel(tokens[cand_onset]):
+            second_syllable_onset = cand_onset
 
     def aspirate(ph: str) -> str:
         b = base_ph(ph)
@@ -1484,6 +1583,8 @@ def apply_aspiration_rules(
             result[i] = aspirate(ph)
             if rules is not None:
                 rules.add("4.3.4")
+        elif default_medial_aspiration:
+            result[i] = aspirate(ph)
 
     return result
 
@@ -1504,6 +1605,7 @@ def apply_narrow_allophones(
         init_v_count = sum(1 for t in res if is_vowel(t))
         if init_v_count >= 2:
             out_c: List[str] = []
+            orig_stress_idx = cur_stress_idx
             vowels_seen = 0
             i = 0
             n_res = len(res)
@@ -1516,7 +1618,7 @@ def apply_narrow_allophones(
                 after_j_is_end_or_c = i + 2 >= n_res or not is_vowel(res[i + 2])
                 if vowels_seen >= 2 and is_diphthong_v and next_is_j and after_j_is_end_or_c:
                     out_c.append(cur + "ː")
-                    if cur_stress_idx is not None and i + 1 < cur_stress_idx:
+                    if orig_stress_idx is not None and cur_stress_idx is not None and i + 1 < orig_stress_idx:
                         cur_stress_idx -= 1
                     i += 2
                     if rules is not None:
@@ -1661,7 +1763,7 @@ def apply_narrow_allophones(
             ):
                 v_prev = out[-1]
                 out[-1] = (v_prev[:-1] + "\u0303ː") if v_prev.endswith("ː") else (v_prev + "\u0303")
-                if new_stress_idx is not None and i < new_stress_idx:
+                if cur_stress_idx is not None and new_stress_idx is not None and i < cur_stress_idx:
                     new_stress_idx -= 1
                 if rules is not None:
                     rules.add("назализ.")
@@ -1676,7 +1778,7 @@ def apply_narrow_allophones(
 def insert_stress_mark(tokens: Sequence[str], stress_idx: Optional[int]) -> List[str]:
     """Вставляет знак главного ударения ˈ перед ударным слогом."""
     v_indices = [i for i, t in enumerate(tokens) if is_vowel(t)]
-    if stress_idx is None or len(v_indices) < 2:
+    if stress_idx is None or len(v_indices) < 2 or not (0 <= stress_idx < len(tokens)):
         return list(tokens)
 
     if stress_idx == v_indices[0]:
@@ -1849,6 +1951,19 @@ class LezgianTranscriber:
             or (lab_tokens[1] == "r" and len(lab_tokens) > 2 and is_voiceless_obstruent(lab_tokens[2]))
         )
 
+        # Срединные непридыхательные основы из §5.2 и дореформенных срединных диграфов
+        norm_for_medial = word_clean[1:] if forced_pre1962_unaspirated else word_clean
+        if any(norm_for_medial.startswith(st) for st in MEDIAL_UNASPIRATED_SECOND_ONSET_STEMS):
+            lab_v_indices = [idx for idx, t in enumerate(lab_tokens) if is_vowel(t)]
+            if len(lab_v_indices) >= 2 and lab_v_indices[1] > 0:
+                medial_idx = lab_v_indices[1] - 1
+                if (
+                    base_ph(lab_tokens[medial_idx]) in ASPIRABLE
+                    and medial_idx not in mapped_forced_asp_indices
+                ):
+                    mapped_forced_indices.add(medial_idx)
+                    rules.add("5.2")
+
         # Правило 4.3.5: если ударный слог начинается с непридыхательного смычного
         rule435_applies = False
         if has_aspirable_initial and stress_idx is not None and stress_idx >= 2:
@@ -1917,16 +2032,15 @@ class LezgianTranscriber:
         narrow_forced_asp = set(mapped_forced_asp_indices)
 
         if cfg.enable_syncope:
-            before_len = len(narrow_tokens)
-            narrow_tokens, narrow_stress_idx = apply_pretonic_syncope(
+            narrow_tokens, narrow_stress_idx, removed_v_idx = apply_pretonic_syncope(
                 narrow_tokens,
                 narrow_stress_idx,
                 rules=rules,
                 allow_sonorant=cfg.enable_sonorant_syncope,
             )
-            if len(narrow_tokens) < before_len:
-                narrow_forced = {idx - 1 if idx > 1 else idx for idx in narrow_forced}
-                narrow_forced_asp = {idx - 1 if idx > 1 else idx for idx in narrow_forced_asp}
+            if removed_v_idx is not None:
+                narrow_forced = {idx - 1 if idx > removed_v_idx else idx for idx in narrow_forced}
+                narrow_forced_asp = {idx - 1 if idx > removed_v_idx else idx for idx in narrow_forced_asp}
 
         narrow_tokens = apply_aspiration_rules(
             narrow_tokens,
@@ -2140,8 +2254,6 @@ class LezgianTranscriber:
 
 
 # =============================================================================
-# 6. ИНТЕРФЕЙС КОМАНДНОЙ СТРОКИ (CLI)
-# =============================================================================
 # 6. ИНТЕРФЕЙС КОМАНДНОЙ СТРОКИ (CLI) И ИНТЕРАКТИВНЫЙ РЕЖИМ (REPL)
 # =============================================================================
 
@@ -2292,6 +2404,8 @@ def print_repl_settings(cfg: TranscriberConfig, mode: str, breakdown: bool) -> N
         f"  10. Дореформенные диграфы кк/пп/тт/цц/чч    : {flag(cfg.parse_pre1962)}\n"
         f"  11. Огубление /a/ → [ɔ] после /w/           : {cfg.round_a_after_w}\n"
         f"  12. Передача «хъ» в латинице                : {cfg.latin_qh}\n"
+        f"  13. Палатализация хь → [ç] у передн. гласн. : {flag(cfg.palatalize_x)}\n"
+        f"  14. Редукция предударного /e/ → [ɪ]         : {flag(cfg.reduce_pretonic_e)}\n"
     )
 
 
@@ -2308,6 +2422,8 @@ def toggle_repl_setting(cfg: TranscriberConfig, num: int) -> Optional[str]:
         8: ("drop_labial_before_rounded", "Убирать ʷ перед [ɔ]"),
         9: ("contract_aj", "Стяжение -ай/-яй → [aː]/[æː]"),
         10: ("parse_pre1962", "Дореформенные диграфы кк/пп/тт/цц/чч"),
+        13: ("palatalize_x", "Палатализация хь → [ç] у передних гласных"),
+        14: ("reduce_pretonic_e", "Редукция предударного /e/ → [ɪ]"),
     }
     if num in bool_fields:
         attr, label = bool_fields[num]
@@ -2439,14 +2555,14 @@ def run_interactive(
                 if rest[0].isdigit():
                     msg = toggle_repl_setting(transcriber.config, int(rest[0]))
                     if msg is None:
-                        print("Укажите номер настройки от 1 до 12 (список: /s)")
+                        print("Укажите номер настройки от 1 до 14 (список: /s)")
                     else:
                         print(f"Изменено → {msg}")
                         if last_text:
                             res = transcriber.transcribe(last_text, word_choices=last_choices)
                             print_transcription(res, mode=mode, breakdown=breakdown, repl_mode=True)
                 else:
-                    print("Укажите номер настройки от 1 до 12 (список: /s)")
+                    print("Укажите номер настройки от 1 до 14 (список: /s)")
                 continue
 
             print(f"Неизвестная команда '/{cmd}'. Введите /help для списка команд.")

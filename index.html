@@ -646,6 +646,12 @@
       "даказ", "лда", "тӀа", "лай", "чи", "ни"
     ].sort((a, b) => b.length - a.length);
 
+    // Суффиксы синкопированного мн. ч. косвенной основы (-ар-и > -р-и) — только после >=2 гласных
+    const PLURAL_SYNC_RI_SUFFIXES = new Set([
+      "рилай", "рикай", "рихъай", "ривай", "ривди",
+      "риз", "рин", "рай", "рал", "рихъ", "рив", "рик", "ри"
+    ]);
+
     // Глагольные нейтральные окончания (снимаются не более одного раза после падежно-клитических)
     const NEUTRAL_VERB_SUFFIXES = [
       "завай", "зава", "звай", "зва",
@@ -653,6 +659,20 @@
       "зама", "зма", "нама", "нма",
       "айла", "айвал", "мир", "да", "на", "из", "ун", "ай", "ла"
     ].sort((a, b) => b.length - a.length);
+
+    const MONOSYLLABIC_DA_VERBS = new Set([
+      "фи", "же", "гу", "къве", "я", "кьа", "не", "тӀуь", "хъва", "ку", "къа", "ца", "ча", "хьа"
+    ]);
+
+    const MONOSYLLABIC_NI_VOWEL_STEMS = new Set([
+      "за", "ва", "ча", "я", "а", "и", "гьа", "са", "ви", "зи", "чи", "куь"
+    ]);
+
+    const NON_ENCLITIC_NI_WORDS = new Set([
+      "мани", "пӀини", "къени", "афни", "чини", "хъени", "няни"
+    ]);
+
+    const WEAK_CVC_VERB_ROOTS = new Set(["кат"]);
 
     const STRESS_ATTRACTING_SUFFIXES = ["лу", "суз", "дар", "кар"];
     const NON_SUFFIX_KAR_DAR = new Set([
@@ -663,14 +683,23 @@
     const INITIAL_STRESS_STEMS = new Set([
       "гьужум", "асул", "шегьер", "гамиш", "няни", "сабур", "суьгьуьр",
       "фагьум", "фикир", "фяле", "шиир", "баде", "амма", "белки", "гила",
-      "гьатта", "нагагь", "эгер", "хейлин", "иллаки", "гадар", "хкадар"
+      "гьатта", "нагагь", "неинки", "эгер", "хейлин", "иллаки", "гьаяман",
+      "гадар", "хкадар", "цӀайлапан", "хашперес", "агъсакьал", "дишегьли",
+      "ягъадаш", "нарази", "машаллагь", "баркаллагь", "валлагь", "иншаллагь",
+      "алла", "амин", "аферин", "башуьсте", "вара"
     ]);
 
-    // Слова с ударением на 3-м слоге (индекс гласного 2) по Хаспельмату
+    // Слова с ударением на 3-м/4-м слоге (§6.1.2)
     const LATE_STRESS_STEMS = {
-      "истисмар": 2,
-      "гьахъикъат": 2,
-      "иштирак": 2
+      "гьахъикъи": 2, "тарихи": 2, "эбеди": 2, "умуми": 2,
+      "гьахъикъат": 2, "тӀебиат": 2, "тешкилат": 2, "тербият": 2,
+      "зулумат": 2, "зиярат": 2, "вилайат": 2, "вилая́т": 2, "гьукумат": 2,
+      "ихтият": 2, "ихтияж": 2, "имтигьан": 2, "инкъилаб": 2,
+      "истисмар": 2, "иштирак": 2,
+      "барабар": 2, "дердисер": 2, "жегьеннем": 2, "тӀуьруькьуьм": 2,
+      "пайгъамбар": 2, "фендигар": 2,
+      "дуланажагъ": 3, "ватанперес": 3, "алишвериш": 3,
+      "гьамишалугъ": 3, "эдебият": 3, "саламалейкум": 3
     };
 
     const PRE1962_DOUBLES = new Set(["кк", "пп", "тт", "цц", "чч"]);
@@ -678,6 +707,21 @@
     // Арабские и др. основы с истинной геминацией, которую нельзя сворачивать правилом до 1962 г.
     const TRUE_GEMINATE_STEMS = [
       "гьатта", "иттифакь", "муддат", "гьадди", "гьисс", "леббе"
+    ];
+
+    // Срединные непридыхательные в начале 2-го слога (§5.2 + слова со срединными диграфами до 1962 г.)
+    const MEDIAL_UNASPIRATED_SECOND_ONSET_STEMS = [
+      "атун", "атана", "атай", "атаз", "атанва", "атада", "атарай", "атамир", "атиз",
+      "гатун", "гатана", "гатай", "гатаз", "гатанва", "гатада", "гатиз",
+      "гьатун", "гьатана", "гьатай", "гьатаз", "гьатзава", "гьатна", "гьатиз",
+      "пачагь", "къучагъ",
+      "епе", "рапа", "рипе", "япа", "папар", "папаз", "папан", "папав", "папал",
+      "чепе", "гъапа", "тапа", "къапа", "сепе", "рупа",
+      "мука", "паква", "меке", "руква", "таква", "кваква", "цекве", "серке",
+      "гатар", "гатари", "ята", "пата", "гъете", "туьте", "гъута", "рата",
+      "метер", "метери", "картар", "картари", "къвете", "фите", "чата",
+      "меце", "варца", "мурца", "цаца", "къаца",
+      "сача", "рача", "мачва"
     ];
 
     // Таблицы пользовательской латинизации (как в lezgian_transcriber.py)
@@ -1020,7 +1064,10 @@
     // =========================================================================
 
     function normalizePalochka(text) {
-      return text.replace(/([кптцчКПТЦЧ])[IІі1l!Ӏӏ]/g, "$1Ӏ").replace(/ӏ/g, "Ӏ");
+      return text
+        .replace(/([кптцчКПТЦЧ])[IІі1lӀӏ]/g, "$1Ӏ")
+        .replace(/([кптцчКПТЦЧ])!(?=[А-Яа-яЁё])/g, "$1Ӏ")
+        .replace(/ӏ/g, "Ӏ");
     }
 
     function basePh(ph) {
@@ -1052,7 +1099,7 @@
       for (let i = 0; i < wordClean.length; i++) {
         if (
           wordClean[i] === "ъ" &&
-          (i === 0 || !"кх".includes(wordClean[i - 1])) &&
+          (i === 0 || !"гкх".includes(wordClean[i - 1])) &&
           i + 1 < wordClean.length &&
           "еёюя".includes(wordClean[i + 1])
         ) {
@@ -1352,7 +1399,7 @@
         if (DIGRAPHS[dig]) {
           const ph = DIGRAPHS[dig];
           tokens.push(ph);
-          if ((manualStressCharIdx === i || manualStressCharIdx === i + 1) && isVowel(ph)) {
+          if ((manualStressCharIdx === cleanOffset || manualStressCharIdx === cleanOffset + 1) && isVowel(ph)) {
             manualStressVowelIdx = tokens.length - 1;
           }
           prevWasStandaloneSoft = false;
@@ -1363,7 +1410,7 @@
 
         if (dig === "аа") {
           tokens.push("aː");
-          if (manualStressCharIdx === i || manualStressCharIdx === i + 1) {
+          if (manualStressCharIdx === cleanOffset || manualStressCharIdx === cleanOffset + 1) {
             manualStressVowelIdx = tokens.length - 1;
           }
           prevWasStandaloneSoft = false;
@@ -1373,7 +1420,7 @@
         }
         if (dig === "яя" && i > 0 && !prevIsVowel && !prevWasStandaloneSoft) {
           tokens.push("æː");
-          if (manualStressCharIdx === i || manualStressCharIdx === i + 1) {
+          if (manualStressCharIdx === cleanOffset || manualStressCharIdx === cleanOffset + 1) {
             manualStressVowelIdx = tokens.length - 1;
           }
           prevWasStandaloneSoft = false;
@@ -1390,7 +1437,7 @@
           } else {
             tokens.push("e");
           }
-          if (manualStressCharIdx === i) manualStressVowelIdx = tokens.length - 1;
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
           prevWasStandaloneSoft = false;
         } else if (ch === "э") {
           if (i === 0 || prevIsVowel || prevIsGlottal) {
@@ -1398,29 +1445,29 @@
           } else {
             tokens.push("ʔ", "e");
           }
-          if (manualStressCharIdx === i) manualStressVowelIdx = tokens.length - 1;
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
           prevWasStandaloneSoft = false;
         } else if (ch === "я") {
-          if (i === 0 || prevIsVowel || prevWasStandaloneSoft) {
+          if (i === 0 || prevIsVowel || prevIsGlottal || prevWasStandaloneSoft) {
             tokens.push("j", isCompV ? "aː" : "a");
           } else {
             tokens.push(isCompV ? "æː" : "æ");
           }
-          if (manualStressCharIdx === i) manualStressVowelIdx = tokens.length - 1;
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
           prevWasStandaloneSoft = false;
         } else if (ch === "ю") {
           tokens.push("j", "u");
-          if (manualStressCharIdx === i) manualStressVowelIdx = tokens.length - 1;
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
           prevWasStandaloneSoft = false;
         } else if (ch === "ь") {
           prevWasStandaloneSoft = true;
         } else if (ch === "ы") {
           tokens.push("ɨ");
-          if (manualStressCharIdx === i) manualStressVowelIdx = tokens.length - 1;
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
           prevWasStandaloneSoft = false;
         } else if (ch === "о") {
           tokens.push("o");
-          if (manualStressCharIdx === i) manualStressVowelIdx = tokens.length - 1;
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
           prevWasStandaloneSoft = false;
         } else if (SINGLE_LETTERS[ch]) {
           const ph = SINGLE_LETTERS[ch];
@@ -1428,7 +1475,7 @@
           if (ch === "в" && protectedCharW.has(cleanOffset)) {
             protectedTokenW.add(tokens.length - 1);
           }
-          if (manualStressCharIdx === i && isVowel(ph)) {
+          if (manualStressCharIdx === cleanOffset && isVowel(ph)) {
             manualStressVowelIdx = tokens.length - 1;
           }
           prevWasStandaloneSoft = false;
@@ -1476,41 +1523,72 @@
       return { tokens: merged, indexMap };
     }
 
+    function endsWithConsonantCluster(s) {
+      const reV = /уь|аа|яя|[аеиуэюяыо]/g;
+      let lastVEnd = 0;
+      let m;
+      while ((m = reV.exec(s)) !== null) {
+        lastVEnd = m.index + m[0].length;
+      }
+      const tail = s.slice(lastVEnd);
+      if (!tail) return false;
+      const units = tail.match(/(?:гъ|гь|къ|кь|кӀ|пӀ|тӀ|хъ|хь|цӀ|чӀ|[бвгджзйклмнпрстфхцчшщъ])в?/g) || [];
+      return units.length >= 2;
+    }
+
+    function endsWithCyrVowel(s) {
+      if (!s) return false;
+      return s.endsWith("уь") || "аеиуэюяыо".includes(s[s.length - 1]);
+    }
+
     function predictStressIndex(wordClean, tokens) {
       const vowelIndices = [];
       tokens.forEach((tok, idx) => { if (isVowel(tok)) vowelIndices.push(idx); });
       if (vowelIndices.length === 0) return null;
       if (vowelIndices.length === 1) return vowelIndices[0];
 
-      const vowelRe = /[аеиуэюяыо]|уь/;
+      const cyrVowelRe = /уь|аа|яя|[аеиуэюяыо]/g;
       let stem = wordClean;
       let changed = true;
       while (changed) {
         changed = false;
         for (const suf of NEUTRAL_CASE_SUFFIXES) {
-          if (stem.endsWith(suf) && stem.length > suf.length) {
-            const candidate = stem.slice(0, -suf.length);
-            if (vowelRe.test(candidate)) {
-              stem = candidate;
-              changed = true;
-              break;
-            }
-          }
-        }
-      }
-
-      // Глагольные нейтральные окончания снимаем не более одного раза (чтобы шутӀкьунун не теряло -ун корня)
-      for (const suf of NEUTRAL_VERB_SUFFIXES) {
-        if (stem.endsWith(suf) && stem.length > suf.length) {
+          if (!(stem.endsWith(suf) && stem.length > suf.length)) continue;
           const candidate = stem.slice(0, -suf.length);
-          if (vowelRe.test(candidate)) {
-            stem = candidate;
-            break;
+          const candVCount = (candidate.match(cyrVowelRe) || []).length;
+          if (candVCount === 0) continue;
+          // Синкопированное -р-и* бывает только после многосложных основ (>= 2 гласных)
+          if (PLURAL_SYNC_RI_SUFFIXES.has(suf) && candVCount < 2) continue;
+          // Защита корней на -ни (мани, пӀини, къени, афни, чини)
+          if (suf === "ни" && candVCount === 1) {
+            if (NON_ENCLITIC_NI_WORDS.has(stem)) continue;
+            if (endsWithCyrVowel(candidate) && !MONOSYLLABIC_NI_VOWEL_STEMS.has(candidate)) continue;
           }
+          stem = candidate;
+          changed = true;
+          break;
         }
       }
 
-      const stemVowelsRaw = (stem.match(/уь|[аеиуэюяыо]/g) || []).length;
+      // Глагольные нейтральные окончания снимаем не более одного раза
+      for (const suf of NEUTRAL_VERB_SUFFIXES) {
+        if (!(stem.endsWith(suf) && stem.length > suf.length)) continue;
+        const candidate = stem.slice(0, -suf.length);
+        const candVCount = (candidate.match(cyrVowelRe) || []).length;
+        if (candVCount === 0) continue;
+        // В односложных сильных глаголах -у́н/-и́з ударны (§6.2.1); нейтральны на CVCC и многосложных
+        if ((suf === "ун" || suf === "из") && candVCount === 1) {
+          if (!endsWithConsonantCluster(candidate) && !WEAK_CVC_VERB_ROOTS.has(candidate)) continue;
+        }
+        // Защита неглагольных слов на -да (гада, ада, сада, вада)
+        if (suf === "да" && candVCount === 1 && endsWithCyrVowel(candidate)) {
+          if (!MONOSYLLABIC_DA_VERBS.has(candidate)) continue;
+        }
+        stem = candidate;
+        break;
+      }
+
+      const stemVowelsRaw = (stem.match(cyrVowelRe) || []).length;
 
       for (const suf of STRESS_ATTRACTING_SUFFIXES) {
         if (stem.endsWith(suf) && stem.length > suf.length && !NON_SUFFIX_KAR_DAR.has(stem)) {
@@ -1595,14 +1673,18 @@
       forcedInitialAspiration = null,
       defaultInitialAspiration = true,
       forcedUnaspiratedIndices = null,
-      forcedAspiratedIndices = null
+      forcedAspiratedIndices = null,
+      defaultMedialAspiration = true
     ) {
       const vowelIndices = [];
       tokens.forEach((tok, idx) => { if (isVowel(tok)) vowelIndices.push(idx); });
 
       let secondSyllableOnset = null;
-      if (vowelIndices.length >= 2 && vowelIndices[1] - vowelIndices[0] === 2) {
-        secondSyllableOnset = vowelIndices[0] + 1;
+      if (vowelIndices.length >= 2 && vowelIndices[1] > vowelIndices[0] + 1) {
+        const candOnset = vowelIndices[1] - 1;
+        if (!isVowel(tokens[candOnset])) {
+          secondSyllableOnset = candOnset;
+        }
       }
 
       const aspirate = (ph) => {
@@ -1685,6 +1767,8 @@
           } else {
             result[i] = aspirate(ph);
           }
+        } else if (i > 0 && defaultMedialAspiration) {
+          result[i] = aspirate(ph);
         }
       }
       return result;
@@ -1699,6 +1783,7 @@
         const initVCount = res.filter(isVowel).length;
         if (initVCount >= 2) {
           const outC = [];
+          const origStressIdx = curStressIdx;
           let vowelsSeen = 0;
           for (let i = 0; i < res.length; i++) {
             const cur = res[i];
@@ -1708,7 +1793,7 @@
             const afterJIsEndOrC = i + 2 >= res.length || !isVowel(res[i + 2]);
             if (vowelsSeen >= 2 && isDiphthongV && nextIsJ && afterJIsEndOrC) {
               outC.push(cur + "ː");
-              if (curStressIdx !== null && i + 1 < curStressIdx) {
+              if (origStressIdx !== null && curStressIdx !== null && i + 1 < origStressIdx) {
                 curStressIdx -= 1;
               }
               i += 1; // пропустить "j"
@@ -1856,7 +1941,7 @@
             out[out.length - 1] = vPrev.endsWith("ː")
               ? vPrev.slice(0, -1) + "\u0303ː"
               : vPrev + "\u0303";
-            if (newStressIdx !== null && i < newStressIdx) {
+            if (curStressIdx !== null && newStressIdx !== null && i < curStressIdx) {
               newStressIdx -= 1;
             }
             if (rulesLog) rulesLog.add("назализация");
@@ -1874,7 +1959,7 @@
     function insertStressMark(tokens, stressIdx) {
       const vIndices = [];
       tokens.forEach((tok, idx) => { if (isVowel(tok)) vIndices.push(idx); });
-      if (stressIdx === null || vIndices.length < 2) return tokens;
+      if (stressIdx === null || vIndices.length < 2 || stressIdx < 0 || stressIdx >= tokens.length) return tokens;
 
       let pos;
       if (stressIdx === vIndices[0]) {
@@ -1992,6 +2077,20 @@
       forcedAspiratedIndices.forEach((origIdx) => {
         if (indexMap[origIdx] !== undefined) mappedForcedAspIndices.add(indexMap[origIdx]);
       });
+
+      // Срединные непридыхательные основы из §5.2 и дореформенных срединных диграфов
+      const normForMedial = forcedPre1962Unaspirated ? wordClean.slice(1) : wordClean;
+      if (MEDIAL_UNASPIRATED_SECOND_ONSET_STEMS.some((st) => normForMedial.startsWith(st))) {
+        const labVIndices = [];
+        labTokens.forEach((t, idx) => { if (isVowel(t)) labVIndices.push(idx); });
+        if (labVIndices.length >= 2 && labVIndices[1] > 0) {
+          const medialIdx = labVIndices[1] - 1;
+          if (ASPIRABLE[basePh(labTokens[medialIdx])] && !mappedForcedAspIndices.has(medialIdx)) {
+            mappedForcedIndices.add(medialIdx);
+            rules.add("5.2");
+          }
+        }
+      }
 
       const baseStressIdx = manualStressVowelIdx !== null
         ? (indexMap[manualStressVowelIdx] !== undefined ? indexMap[manualStressVowelIdx] : null)
