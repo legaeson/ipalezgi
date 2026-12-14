@@ -1,0 +1,3184 @@
+<!DOCTYPE html>
+<html lang="ru" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Транскрибатор лезгинского языка в МФА</title>
+
+  <!-- Google Fonts: Noto Sans (IPA & Cyrillic) и JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Noto Sans"', 'monospace'],
+            ipa: ['"Noto Sans"', '"JetBrains Mono"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .ipa-text {
+      font-family: "Noto Sans", "JetBrains Mono", sans-serif;
+      font-feature-settings: "kern" 1, "liga" 0;
+      letter-spacing: 0.01em;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.65);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Тост-уведомления -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Шапка приложения -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Логотип и название -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center font-mono font-bold text-lg shadow-sm select-none">
+            [ʁ]
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+              Транскрибатор лезгинского языка в МФА
+            </h1>
+          </div>
+        </div>
+
+        <!-- Навигация и утилиты -->
+        <div class="flex flex-wrap items-center gap-2">
+          <nav class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80" role="tablist">
+            <button id="tab-btn-transcriber" onclick="switchTab('transcriber')" role="tab" aria-selected="true"
+              class="px-3.5 py-1.5 text-sm font-medium rounded-lg transition-all bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm">
+              Транскрибатор
+            </button>
+            <button id="tab-btn-dataset" onclick="switchTab('dataset')" role="tab" aria-selected="false"
+              class="px-3.5 py-1.5 text-sm font-medium rounded-lg transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+              Датасет (JSON / CSV)
+            </button>
+          </nav>
+
+          <button onclick="openLexiconModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            <span class="hidden sm:inline">Словарь и омографы</span>
+            <span id="lexicon-count-badge" class="px-1.5 py-0.5 text-xs font-mono rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300">0</span>
+          </button>
+
+          <button onclick="toggleTheme()" title="Переключить тему"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной контент -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== ВКЛАДКА 1: ТРАНСКРИБАТОР ==================== -->
+    <section id="view-transcriber" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Левая колонка: Ввод и результаты (8 колонок) -->
+        <div class="lg:col-span-8 space-y-5">
+
+          <!-- Карточка ввода текста -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="lez-input" class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                Лезгинский текст (кириллица)
+              </label>
+              <button onclick="clearInput()" class="text-xs text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors">
+                Очистить поле
+              </button>
+            </div>
+
+            <!-- Панель быстрого ввода букв и диграфов -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs text-slate-400 dark:text-slate-500 mr-1">Вставить:</span>
+              <button type="button" onclick="insertAtCursor('Ӏ')" title="Палочка (Ӏ)" class="px-2.5 py-1 text-xs font-mono font-semibold rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition-colors">Ӏ</button>
+              <button type="button" onclick="insertAtCursor('уь')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">уь</button>
+              <button type="button" onclick="insertAtCursor('гъ')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">гъ</button>
+              <button type="button" onclick="insertAtCursor('гь')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">гь</button>
+              <button type="button" onclick="insertAtCursor('къ')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">къ</button>
+              <button type="button" onclick="insertAtCursor('кь')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">кь</button>
+              <button type="button" onclick="insertAtCursor('хъ')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">хъ</button>
+              <button type="button" onclick="insertAtCursor('хь')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">хь</button>
+              <button type="button" onclick="insertAtCursor('кӀ')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">кӀ</button>
+              <button type="button" onclick="insertAtCursor('пӀ')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">пӀ</button>
+              <button type="button" onclick="insertAtCursor('тӀ')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">тӀ</button>
+              <button type="button" onclick="insertAtCursor('цӀ')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">цӀ</button>
+              <button type="button" onclick="insertAtCursor('чӀ')" class="px-2 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">чӀ</button>
+              <button type="button" onclick="insertAtCursor('\u0301')" title="Комбинирующий знак ударения (ставить после гласной)" class="px-2.5 py-1 text-xs font-mono font-semibold rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900 transition-colors">◌́ ударение</button>
+            </div>
+
+            <!-- Textarea -->
+            <textarea id="lez-input" rows="4"
+              placeholder="Введите лезгинский текст, например: Ваз лезги чӀал чизвани?"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/70 p-3.5 text-base text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all resize-y"></textarea>
+
+            <!-- Быстрые примеры -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <span class="text-xs text-slate-400 dark:text-slate-500">Примеры:</span>
+              <button type="button" onclick="setExample(0)" class="px-2.5 py-1 text-xs rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200/80 dark:border-slate-700 transition-colors">
+                Приветствие и общение
+              </button>
+              <button type="button" onclick="setExample(1)" class="px-2.5 py-1 text-xs rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200/80 dark:border-slate-700 transition-colors">
+                Доброе утро
+              </button>
+              <button type="button" onclick="setExample(2)" class="px-2.5 py-1 text-xs rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200/80 dark:border-slate-700 transition-colors">
+                Фонетический тест
+              </button>
+              <button type="button" onclick="setExample(3)" class="px-2.5 py-1 text-xs rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200/80 dark:border-slate-700 transition-colors">
+                Заимствования и зияния
+              </button>
+              <button type="button" onclick="setExample(4)" class="px-2.5 py-1 text-xs rounded-full bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 transition-colors">
+                михьивал, кас, тай, кьей
+              </button>
+              <button type="button" onclick="setExample(5)" class="px-2.5 py-1 text-xs rounded-full bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800 transition-colors">
+                Омографы (62 пары 1950–1966 гг.)
+              </button>
+            </div>
+          </div>
+
+          <!-- Панель быстрого выбора значений для найденных омографов -->
+          <div id="homograph-bar" class="hidden bg-amber-50/90 dark:bg-amber-950/30 rounded-2xl border border-amber-200 dark:border-amber-800/70 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-amber-200/80 dark:bg-amber-900/80 text-amber-900 dark:text-amber-200">Омографы</span>
+                <span id="homograph-bar-title" class="text-xs sm:text-sm font-medium text-amber-900 dark:text-amber-100">Выберите значение слова для точного придыхания:</span>
+              </div>
+              <button type="button" onclick="openLexiconModal('homographs')" class="text-xs font-medium text-amber-800 dark:text-amber-300 hover:underline">
+                Управление базой →
+              </button>
+            </div>
+            <div id="homograph-bar-items" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Блок результатов -->
+          <div class="space-y-4">
+            <!-- Узкая фонетическая [...] -->
+            <div id="card-narrow" class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-emerald-500/40 dark:border-emerald-500/30 shadow-sm p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-mono font-semibold rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300">[...]</span>
+                  <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Узкая фонетическая транскрипция</h2>
+                </div>
+                <button onclick="copyText('output-narrow', this)"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span>Копировать</span>
+                </button>
+              </div>
+              <div id="output-narrow" class="ipa-text text-xl sm:text-2xl leading-relaxed text-slate-900 dark:text-emerald-50 bg-emerald-50/40 dark:bg-emerald-950/20 rounded-xl p-4 min-h-[4.5rem] break-words select-all"></div>
+            </div>
+
+            <!-- Широкая фонематическая /.../ -->
+            <div id="card-phonemic" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-mono font-semibold rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">/.../</span>
+                  <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Широкая фонематическая транскрипция</h2>
+                </div>
+                <button onclick="copyText('output-phonemic', this)"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span>Копировать</span>
+                </button>
+              </div>
+              <div id="output-phonemic" class="ipa-text text-lg sm:text-xl leading-relaxed text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/60 rounded-xl p-4 min-h-[4rem] break-words select-all"></div>
+            </div>
+
+            <!-- Латиница -->
+            <div id="card-latin" class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-indigo-500/40 dark:border-indigo-500/30 shadow-sm p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-mono font-semibold rounded-md bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-300">Lat</span>
+                  <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Латиница</h2>
+                </div>
+                <button onclick="copyText('output-latin', this)"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span>Копировать</span>
+                </button>
+              </div>
+              <div id="output-latin" class="ipa-text text-xl sm:text-2xl leading-relaxed text-slate-900 dark:text-indigo-50 bg-indigo-50/40 dark:bg-indigo-950/20 rounded-xl p-4 min-h-[4.5rem] break-words select-all"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая колонка: Настройки NarrowConfig (4 колонки) -->
+        <aside class="lg:col-span-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4 sticky top-20">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                </svg>
+                Настройки узкой МФА
+              </h2>
+              <button onclick="resetConfig()" class="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 font-medium">
+                Сбросить
+              </button>
+            </div>
+
+            <div class="space-y-3 text-sm">
+              <div class="pb-2 border-b border-slate-100 dark:border-slate-800">
+                <label for="cfg-display-mode" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  Отображаемая транскрипция
+                </label>
+                <select id="cfg-display-mode" onchange="onConfigChange()"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                  <option value="narrow" selected>Узкая фонетическая [...]</option>
+                  <option value="phonemic">Широкая фонематическая /.../</option>
+                </select>
+              </div>
+
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="cfg-mark-stress" type="checkbox" checked onchange="onConfigChange()"
+                  class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-slate-700 dark:text-slate-300">Знак ударения (<span class="font-mono">ˈ</span>)</span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="cfg-default-initial-asp" type="checkbox" checked onchange="onConfigChange()"
+                  class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-slate-700 dark:text-slate-300">
+                  Начальные <span class="font-mono">к, п, т, ц, ч</span> придыхательны по умолчанию
+                  <span class="block text-[11px] text-slate-400 dark:text-slate-500">Кроме базы 1950/66 гг., омографов и правила 4.3.5</span>
+                </span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="cfg-enable-syncope" type="checkbox" checked onchange="onConfigChange()"
+                  class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-slate-700 dark:text-slate-300">Предударная синкопа <span class="font-mono">/i, u, y/</span> (<span class="font-mono">ʲ, ʷ, ᶣ</span>)</span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="cfg-nasalize-vn" type="checkbox" checked onchange="onConfigChange()"
+                  class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-slate-700 dark:text-slate-300">Назализация <span class="font-mono">Vn → [Ṽ]</span></span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="cfg-metathesize-final-w" type="checkbox" checked onchange="onConfigChange()"
+                  class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-slate-700 dark:text-slate-300">Метатеза конечной лабиализации</span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="cfg-drop-labial" type="checkbox" onchange="onConfigChange()"
+                  class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-slate-700 dark:text-slate-300">Убирать <span class="font-mono">ʷ</span> перед <span class="font-mono">[ɔ]</span> (<span class="font-mono text-xs">[k’ʷɔtʃ’] → [k’ɔtʃ’]</span>)</span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="cfg-contract-aj" type="checkbox" onchange="onConfigChange()"
+                  class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-slate-700 dark:text-slate-300">Стяжение <span class="font-mono">-ай/-яй → [aː]/[æː]</span></span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="cfg-pre1962-digraphs" type="checkbox" checked onchange="onConfigChange()"
+                  class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-slate-700 dark:text-slate-300">Дореформенные <span class="font-mono">кк, пп, тт, цц, чч</span> (непридых.)</span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="cfg-palatalize-x" type="checkbox" onchange="onConfigChange()"
+                  class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-slate-700 dark:text-slate-300">Палатализация <span class="font-mono">хь → [ç]</span> (возле передних гласных / <span class="font-mono">j</span>)</span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input id="cfg-reduce-pretonic-e" type="checkbox" onchange="onConfigChange()"
+                  class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-slate-700 dark:text-slate-300">Редукция предударного <span class="font-mono">/e/ → [ɪ]</span> перед <span class="font-mono">/i/</span></span>
+              </label>
+
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                <div>
+                  <label for="cfg-round-a" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    Огубление <span class="font-mono">/a/ → [ɔ]</span> после <span class="font-mono">/w/</span>
+                  </label>
+                  <select id="cfg-round-a" onchange="onConfigChange()"
+                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    <option value="none" selected>Выкл. (по Хаспельмату: только после Cʷ)</option>
+                    <option value="stressed_closed">Ударный закрытый (ваз → wɔz, -вал → wʌɫ)</option>
+                    <option value="closed">Любой закрытый слог</option>
+                    <option value="all">Везде после /w/</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cfg-latin-qh" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    Передача <span class="font-mono">хъ</span> в латинице
+                  </label>
+                  <select id="cfg-latin-qh" onchange="onConfigChange()"
+                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    <option value="qh" selected>qh (различать къ = q, хъ = qh)</option>
+                    <option value="q">q (без h)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Пословный разбор -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-slate-900 dark:text-white">
+            Пословный разбор
+          </h2>
+          <span id="word-count-info" class="text-xs text-slate-500 dark:text-slate-400">0 слов</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-2.5 px-4 font-semibold">Орфография</th>
+                <th class="py-2.5 px-4 font-semibold">Латиница</th>
+                <th class="py-2.5 px-4 font-semibold">Широкая /.../</th>
+                <th class="py-2.5 px-4 font-semibold">Узкая [...]</th>
+                <th class="py-2.5 px-4 font-semibold">Значение / придыхание / правила</th>
+              </tr>
+            </thead>
+            <tbody id="breakdown-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
+              <!-- Заполняется через JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 2: ДАТАСЕТ (JSON / CSV) ==================== -->
+    <section id="view-dataset" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">Пакетная транскрипция датасета</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Поддерживаются JSON-массив, JSONL и CSV. Используются текущие настройки узкой МФА и база словаря 1950 г.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="loadSampleDataset()"
+              class="px-3.5 py-2 text-xs font-medium rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition-colors">
+              Загрузить пример датасета (10 текстов)
+            </button>
+            <label class="cursor-pointer px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+              <span>Загрузить файл</span>
+              <input id="dataset-file-input" type="file" accept=".json,.jsonl,.csv,.txt" onchange="handleDatasetFile(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <textarea id="dataset-input" rows="8"
+          placeholder='Вставьте JSON-массив, JSONL или CSV... Например: [{"id": 1, "text_lez": "Ваз лезги чӀал чизвани?"}]'
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3.5 font-mono text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"></textarea>
+
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label for="dataset-key-input" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                Поле / колонка с лезгинским текстом
+              </label>
+              <input id="dataset-key-input" type="text" value="text_lez"
+                class="w-48 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+            </div>
+            <button type="button" onclick="processDataset()"
+              class="px-4 py-2 text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">
+              Транскрибировать датасет
+            </button>
+          </div>
+
+          <div id="dataset-download-bar" class="hidden flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-500 dark:text-slate-400">Экспорт:</span>
+            <button type="button" onclick="downloadDataset('json')" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">JSON</button>
+            <button type="button" onclick="downloadDataset('jsonl')" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">JSONL</button>
+            <button type="button" onclick="downloadDataset('csv')" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Предпросмотр обработанного датасета -->
+      <div id="dataset-preview-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Предпросмотр результата</h3>
+          <span id="dataset-rows-count" class="text-xs text-slate-500 dark:text-slate-400"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead id="dataset-preview-thead" class="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800"></thead>
+            <tbody id="dataset-preview-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== МОДАЛКА: СЛОВАРЬ, ОМОГРАФЫ И ИМПОРТ 1950 ==================== -->
+  <div id="lexicon-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-semibold text-slate-900 dark:text-white">Словарь, омографы и базы 1950–1966 гг.</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">62 встроенных пары + 199 непридых. + 34 пометы 1966 г. + импорт JSON</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>Импорт JSON (1950/66)</span>
+            <input type="file" accept=".json" onchange="handleDictJsonImport(event)" class="hidden" />
+          </label>
+          <button onclick="closeLexiconModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Вкладки внутри модалки -->
+      <div class="px-5 pt-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-2 bg-slate-50/70 dark:bg-slate-950/40">
+        <button id="modal-tab-homographs" type="button" onclick="switchModalTab('homographs')"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 border-emerald-600 text-emerald-700 dark:text-emerald-300 transition-colors">
+          Омографы (<span id="modal-homographs-count">0</span>)
+        </button>
+        <button id="modal-tab-unaspirated" type="button" onclick="switchModalTab('unaspirated')"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+          Непридыхательные (<span id="modal-unaspirated-count">0</span>)
+        </button>
+        <button id="modal-tab-overrides" type="button" onclick="switchModalTab('overrides')"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+          Точные МФА (<span id="modal-overrides-count">0</span>)
+        </button>
+      </div>
+
+      <!-- Панель 1: Омографы -->
+      <div id="modal-panel-homographs" class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 rounded-xl p-3.5 space-y-2.5">
+          <p class="text-xs text-amber-900 dark:text-amber-200">
+            Добавьте омограф с начальной <span class="font-mono font-semibold">к, п, т, ц</span> или <span class="font-mono font-semibold">ч</span> (или импортируйте <span class="font-mono">homographs_for_transcriber.json</span> кнопкой сверху):
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="hom-word-input" type="text" placeholder="Слово (напр. цал)"
+              class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+            <input id="hom-unasp-input" type="text" placeholder="Непридых. значение"
+              class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+            <input id="hom-asp-input" type="text" placeholder="Придых. (ʰ) значение"
+              class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="addCustomHomograph()"
+              class="px-4 py-1.5 text-xs sm:text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors">
+              Добавить пару омографов
+            </button>
+          </div>
+        </div>
+
+        <div id="homographs-list" class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <!-- Заполняется через JS -->
+        </div>
+      </div>
+
+      <!-- Панель 2: Непридыхательные начальные слова (без пары-омографа) -->
+      <div id="modal-panel-unaspirated" class="hidden p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2.5">
+          <p class="text-xs text-slate-600 dark:text-slate-300">
+            Слова из этого списка всегда транскрибируются <strong>без придыхания</strong> в начале (даже при включённом придыхании по умолчанию). Можно загрузить JSON (<span class="font-mono">unaspirated_initial_merged.json</span>, <span class="font-mono">homographs_*.json</span>, <span class="font-mono">aspirated_explicit_1966.json</span>) через «Импорт JSON (1950/66)».
+          </p>
+          <div class="flex gap-2">
+            <input id="unasp-word-input" type="text" placeholder="Слово (напр. паб или чилел)"
+              class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+            <button type="button" onclick="addCustomUnaspirated()"
+              class="px-4 py-2 text-xs sm:text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors">
+              Добавить
+            </button>
+          </div>
+        </div>
+
+        <div id="unaspirated-list" class="flex flex-wrap gap-1.5 p-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900">
+          <!-- Заполняется через JS -->
+        </div>
+      </div>
+
+      <!-- Панель 3: Точные МФА-исключения -->
+      <div id="modal-panel-overrides" class="hidden p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="lex-word-input" type="text" placeholder="Слово (напр. пис)"
+            class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+          <input id="lex-ipa-input" type="text" placeholder="МФА (напр. pʰis)"
+            class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+          <button onclick="addLexiconEntry()"
+            class="px-4 py-2 text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors">
+            Добавить
+          </button>
+        </div>
+
+        <div id="lexicon-list" class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <!-- Заполняется через JS -->
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <button onclick="clearLexicon()" class="text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 font-medium">
+          Сбросить пользовательские записи
+        </button>
+        <button onclick="closeLexiconModal()" class="px-4 py-1.5 text-sm font-medium rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
+          Готово
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ФОНОЛОГИЧЕСКИЕ ТАБЛИЦЫ И КОНСТАНТЫ
+    // =========================================================================
+
+    const DIGRAPHS = {
+      "гъ": "ʁ", "гь": "h", "къ": "q", "кь": "q’", "кӀ": "k’",
+      "пӀ": "p’", "тӀ": "t’", "уь": "y", "хъ": "qʰ", "хь": "x",
+      "цӀ": "ts’", "чӀ": "tʃ’"
+    };
+
+    const SINGLE_LETTERS = {
+      "а": "a", "б": "b", "в": "w", "г": "ɡ", "д": "d", "ж": "ʒ",
+      "з": "z", "и": "i", "й": "j", "к": "k", "л": "l", "м": "m",
+      "н": "n", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
+      "ф": "f", "х": "χ", "ц": "ts", "ч": "tʃ", "ш": "ʃ", "ъ": "ʔ"
+    };
+
+    const RUSSIAN_ONLY_CHARS = new Set(["ё", "о", "щ", "ы"]);
+
+    const VOWELS = new Set([
+      "a", "ʌ", "ɔ", "e", "ɛ", "œ", "ɪ", "i", "u", "y", "æ", "o", "ɨ", "aː", "æː"
+    ]);
+    const BACK_VOWELS = new Set(["a", "ʌ", "ɔ", "u", "o", "aː"]);
+    const FRONT_VOWELS = new Set(["i", "ɪ", "e", "ɛ", "œ", "y", "æ", "æː"]);
+    const HIGH_VOWELS = new Set(["i", "u", "y"]);
+
+    const LABIALIZABLE = new Set([
+      "ɡ", "ʁ", "z", "k", "kʰ", "k’", "q", "qʰ", "q’",
+      "t", "tʰ", "t’", "s", "χ", "x", "ts", "tsʰ", "ts’",
+      "ʒ", "ʃ", "tʃ", "tʃʰ", "tʃ’"
+    ]);
+
+    const ASPIRABLE = {
+      "p": "pʰ", "t": "tʰ", "tʷ": "tʰʷ", "k": "kʰ", "kʷ": "kʰʷ",
+      "ts": "tsʰ", "tsʷ": "tsʰʷ", "tʃ": "tʃʰ", "tʃʷ": "tʃʰʷ"
+    };
+
+    const EJECTIVES = new Set([
+      "p’", "t’", "t’ʷ", "ts’", "ts’ʷ", "tʃ’", "tʃ’ʷ",
+      "k’", "k’ʷ", "q’", "q’ʷ"
+    ]);
+
+    const VOICELESS_FRICATIVES = new Set(["f", "s", "sʷ", "ʃ", "ʃʷ", "x", "xʷ", "χ", "χʷ", "h"]);
+    const VOICED_STOPS = new Set(["b", "d", "ɡ", "ɡʷ"]);
+    const VOICELESS_STOPS = new Set([
+      ...Object.keys(ASPIRABLE),
+      ...Object.values(ASPIRABLE),
+      ...EJECTIVES,
+      "q", "qʷ", "qʰ", "qʰʷ"
+    ]);
+    const ALL_STOPS = new Set([...VOICELESS_STOPS, ...VOICED_STOPS]);
+    const VOICELESS_OBSTRUENTS = new Set([...VOICELESS_STOPS, ...VOICELESS_FRICATIVES, "ʔ"]);
+
+    const POSTALVEOLARS = new Set(["ʃ", "ʃʷ", "ʒ", "ʒʷ", "tʃ", "tʃʰ", "tʃ’", "tʃʷ", "tʃʰʷ", "tʃ’ʷ"]);
+    const VELARS = new Set(["ɡ", "ɡʷ", "k", "kʰ", "k’", "kʷ", "kʰʷ", "k’ʷ", "x"]);
+    const UVULARS = new Set(["q", "qʰ", "q’", "qʷ", "qʰʷ", "q’ʷ", "ʁ", "ʁʷ", "χ", "χʷ"]);
+
+    // Словоизменительные и падежные нейтральные суффиксы (могут наслаиваться)
+    const NEUTRAL_CASE_SUFFIXES = [
+      "вилелди", "вилелай", "вилекай", "вилер", "вили", "вилел", "вилез", "вилин", "виляй", "вал",
+      "далди", "дилай", "дикай", "дихъай", "дивай", "дивди",
+      "дихъди", "дикди", "диз", "дин", "дай", "дал", "дихъ", "див", "дик", "ди",
+      "рилай", "рикай", "рихъай", "ривай", "ривди",
+      "риз", "рин", "рай", "рал", "рихъ", "рив", "рик", "ри",
+      "даказ", "лда", "тӀа", "лай", "чи", "ни"
+    ].sort((a, b) => b.length - a.length);
+
+    // Суффиксы синкопированного мн. ч. косвенной основы (-ар-и > -р-и) — только после >=2 гласных
+    const PLURAL_SYNC_RI_SUFFIXES = new Set([
+      "рилай", "рикай", "рихъай", "ривай", "ривди",
+      "риз", "рин", "рай", "рал", "рихъ", "рив", "рик", "ри"
+    ]);
+
+    // Глагольные нейтральные окончания (снимаются не более одного раза после падежно-клитических)
+    const NEUTRAL_VERB_SUFFIXES = [
+      "завай", "зава", "звай", "зва",
+      "навай", "нвай", "нава", "нва",
+      "зама", "зма", "нама", "нма",
+      "айла", "айвал", "мир", "да", "на", "из", "ун", "ай", "ла"
+    ].sort((a, b) => b.length - a.length);
+
+    const MONOSYLLABIC_DA_VERBS = new Set([
+      "фи", "же", "гу", "къве", "я", "кьа", "не", "тӀуь", "хъва", "ку", "къа", "ца", "ча", "хьа"
+    ]);
+
+    const MONOSYLLABIC_NI_VOWEL_STEMS = new Set([
+      "за", "ва", "ча", "я", "а", "и", "гьа", "са", "ви", "зи", "чи", "куь"
+    ]);
+
+    const NON_ENCLITIC_NI_WORDS = new Set([
+      "мани", "пӀини", "къени", "афни", "чини", "хъени", "няни"
+    ]);
+
+    const WEAK_CVC_VERB_ROOTS = new Set(["кат"]);
+
+    const STRESS_ATTRACTING_SUFFIXES = ["лу", "суз", "дар", "кар"];
+    const NON_SUFFIX_KAR_DAR = new Set([
+      "аскар", "инкар", "гьайдар", "идар", "садар", "кадар", "гадар", "хкадар", "бейкар"
+    ]);
+    const BEJ_SECOND_STRESS = new Set(["бейкар", "бейабур", "бейкеф"]);
+
+    const INITIAL_STRESS_STEMS = new Set([
+      "гьужум", "асул", "шегьер", "гамиш", "няни", "сабур", "суьгьуьр",
+      "фагьум", "фикир", "фяле", "шиир", "баде", "амма", "белки", "гила",
+      "гьатта", "нагагь", "неинки", "эгер", "хейлин", "иллаки", "гьаяман",
+      "гадар", "хкадар", "цӀайлапан", "хашперес", "агъсакьал", "дишегьли",
+      "ягъадаш", "нарази", "машаллагь", "баркаллагь", "валлагь", "иншаллагь",
+      "алла", "амин", "аферин", "башуьсте", "вара"
+    ]);
+
+    // Слова с ударением на 3-м/4-м слоге (§6.1.2)
+    const LATE_STRESS_STEMS = {
+      "гьахъикъи": 2, "тарихи": 2, "эбеди": 2, "умуми": 2,
+      "гьахъикъат": 2, "тӀебиат": 2, "тешкилат": 2, "тербият": 2,
+      "зулумат": 2, "зиярат": 2, "вилайат": 2, "вилая́т": 2, "гьукумат": 2,
+      "ихтият": 2, "ихтияж": 2, "имтигьан": 2, "инкъилаб": 2,
+      "истисмар": 2, "иштирак": 2,
+      "барабар": 2, "дердисер": 2, "жегьеннем": 2, "тӀуьруькьуьм": 2,
+      "пайгъамбар": 2, "фендигар": 2,
+      "дуланажагъ": 3, "ватанперес": 3, "алишвериш": 3,
+      "гьамишалугъ": 3, "эдебият": 3, "саламалейкум": 3
+    };
+
+    const PRE1962_DOUBLES = new Set(["кк", "пп", "тт", "цц", "чч"]);
+
+    // Арабские и др. основы с истинной геминацией, которую нельзя сворачивать правилом до 1962 г.
+    const TRUE_GEMINATE_STEMS = [
+      "гьатта", "иттифакь", "муддат", "гьадди", "гьисс", "леббе"
+    ];
+
+    // Срединные непридыхательные в начале 2-го слога (§5.2 + слова со срединными диграфами до 1962 г.)
+    const MEDIAL_UNASPIRATED_SECOND_ONSET_STEMS = [
+      "атун", "атана", "атай", "атаз", "атанва", "атада", "атарай", "атамир", "атиз",
+      "гатун", "гатана", "гатай", "гатаз", "гатанва", "гатада", "гатиз",
+      "гьатун", "гьатана", "гьатай", "гьатаз", "гьатзава", "гьатна", "гьатиз",
+      "пачагь", "къучагъ",
+      "епе", "рапа", "рипе", "япа", "папар", "папаз", "папан", "папав", "папал",
+      "чепе", "гъапа", "тапа", "къапа", "сепе", "рупа",
+      "мука", "паква", "меке", "руква", "таква", "кваква", "цекве", "серке",
+      "гатар", "гатари", "ята", "пата", "гъете", "туьте", "гъута", "рата",
+      "метер", "метери", "картар", "картари", "къвете", "фите", "чата",
+      "меце", "варца", "мурца", "цаца", "къаца",
+      "сача", "рача", "мачва"
+    ];
+
+    // Таблицы пользовательской латинизации (как в lezgian_transcriber.py)
+    const LATIN_CONSONANTS = {
+      "b": "b", "d": "d", "f": "f", "ɡ": "g", "h": "h",
+      "k": "k", "k’": "k'", "l": "l", "m": "m", "n": "n",
+      "p": "p", "p’": "p'", "q": "q", "q’": "q'", "r": "r",
+      "s": "s", "t": "t", "t’": "t'", "w": "w", "x": "ç",
+      "z": "z", "χ": "x", "ʁ": "gh", "ʃ": "sh", "ʒ": "zh",
+      "ts": "c", "ts’": "c'", "tʃ": "ch", "tʃ’": "ch'",
+      "ʔ": "`"
+    };
+
+    const LATIN_GRAVE = {
+      "a": "à", "e": "è", "i": "ì", "o": "ò", "u": "ù", "y": "ỳ", "æ": "æ\u0300"
+    };
+
+    const RE_LATIN_FIRST_LOWER = /[a-zæçäëïöüàèìòùỳ]/;
+
+    // 62 выверенные пары омографов (1950 + Талибов-Гаджиев 1966)
+    const BUILTIN_HOMOGRAPHS = {
+      "кал": [
+        { gloss: "корова, зимовище, зимовка, зимовье", pre1962: "ккал", aspirated: false },
+        { gloss: "неспелый, зелёный, незрелый", pre1962: "кал", aspirated: true }
+      ],
+      "кана": [
+        { gloss: "прогрев, выжегши (от ккун «жечь»)", pre1962: "ккана", aspirated: false },
+        { gloss: "сгорев (от кун «гореть»)", pre1962: "кана", aspirated: true }
+      ],
+      "кар": [
+        { gloss: "болячка, язва, околыш", pre1962: "ккар", aspirated: false },
+        { gloss: "дело, крытый двор, кошара", pre1962: "кар", aspirated: true }
+      ],
+      "ква": [
+        { gloss: "чесаться, зудеть (кква хьун)", pre1962: "кква", aspirated: false },
+        { gloss: "есть, находится, имеется (связка)", pre1962: "ква", aspirated: true }
+      ],
+      "квев": [
+        { gloss: "местн. п. от вуч II", pre1962: "кквев", aspirated: false },
+        { gloss: "местн. п. от куьн", pre1962: "квев", aspirated: true }
+      ],
+      "квез": [
+        { gloss: "дат. п. от вуч II", pre1962: "кквез", aspirated: false },
+        { gloss: "дат. п. от куьн", pre1962: "квез", aspirated: true }
+      ],
+      "квел": [
+        { gloss: "местн. п. от вуч II", pre1962: "кквел", aspirated: false },
+        { gloss: "местн. п. от куьн", pre1962: "квел", aspirated: true }
+      ],
+      "квелай": [
+        { gloss: "местн. п. от вуч II", pre1962: "кквелай", aspirated: false },
+        { gloss: "местн. п. от куьн", pre1962: "квелай", aspirated: true }
+      ],
+      "квехъ": [
+        { gloss: "чему, во что (от вуч «что»)", pre1962: "кквехъ", aspirated: false },
+        { gloss: "вас, за вами (от куьн «вы»)", pre1962: "квехъ", aspirated: true }
+      ],
+      "квяй": [
+        { gloss: "местн. п. от вуч II", pre1962: "кквяй", aspirated: false },
+        { gloss: "см. куьн", pre1962: "квяй", aspirated: true }
+      ],
+      "куг": [
+        { gloss: "повел. ф. от кун", pre1962: "ккуг", aspirated: false },
+        { gloss: "засов, куг къабах, тыква-горлянка, посуда", pre1962: "куг", aspirated: true }
+      ],
+      "кудай": [
+        { gloss: "жгучий, едкий; сочувствующий", pre1962: "ккудай", aspirated: false },
+        { gloss: "горящий, горючий", pre1962: "кудай", aspirated: true }
+      ],
+      "куз": [
+        { gloss: "жечься, припекать", pre1962: "ккуз", aspirated: false },
+        { gloss: "гореть, загораться", pre1962: "куз", aspirated: true }
+      ],
+      "кул": [
+        { gloss: "веник, метёлка, см. кIул", pre1962: "ккул", aspirated: false },
+        { gloss: "куст, кустарник, хворостина, палец ноги", pre1962: "кул", aspirated: true }
+      ],
+      "кулак": [
+        { gloss: "кулак", pre1962: "ккулак", aspirated: false },
+        { gloss: "ветер", pre1962: "кулак", aspirated: true }
+      ],
+      "кун": [
+        { gloss: "гореть", pre1962: "ккун", aspirated: false },
+        { gloss: "пригон", pre1962: "кун", aspirated: true }
+      ],
+      "кур": [
+        { gloss: "миска, глубокая тарелка, гора", pre1962: "ккур", aspirated: false },
+        { gloss: "слепой", pre1962: "кур", aspirated: true }
+      ],
+      "куь": [
+        { gloss: "акт. п. от вуч II", pre1962: "ккуь", aspirated: false },
+        { gloss: "ваш", pre1962: "куь", aspirated: true }
+      ],
+      "куьк": [
+        { gloss: "почём, за сколько (ккуьк ква)", pre1962: "ккуьк", aspirated: false },
+        { gloss: "жирный, тучный, упитанный", pre1962: "куьк", aspirated: true }
+      ],
+      "куьн": [
+        { gloss: "см. цун II, почём?", pre1962: "ккуьн", aspirated: false },
+        { gloss: "вы", pre1962: "куьн", aspirated: true }
+      ],
+      "куьни": [
+        { gloss: "буханка, батон; глоток", pre1962: "ккуьни", aspirated: false },
+        { gloss: "улей", pre1962: "куьни", aspirated: true }
+      ],
+      "куьр": [
+        { gloss: "хлев", pre1962: "ккуьр", aspirated: false },
+        { gloss: "Куьр вацI — река Кура, икра", pre1962: "куьр", aspirated: true }
+      ],
+      "пар": [
+        { gloss: "груз, вьюк, поклажа", pre1962: "ппар", aspirated: false },
+        { gloss: "пар", pre1962: "пар", aspirated: true }
+      ],
+      "пек": [
+        { gloss: "тряпка, одежда, одеяние", pre1962: "ппек", aspirated: false },
+        { gloss: "шёлк", pre1962: "пек", aspirated: true }
+      ],
+      "пер": [
+        { gloss: "лопата, заступ", pre1962: "ппер", aspirated: false },
+        { gloss: "настроение, пара", pre1962: "пер", aspirated: true }
+      ],
+      "пул": [
+        { gloss: "пол, настил (заимств.)", pre1962: "ппул", aspirated: false },
+        { gloss: "деньги", pre1962: "пул", aspirated: true }
+      ],
+      "таб": [
+        { gloss: "ложь, неправда, небылица, измышление", pre1962: "ттаб", aspirated: false },
+        { gloss: "мочь, сила, судорога, способ", pre1962: "таб", aspirated: true }
+      ],
+      "тагъ": [
+        { gloss: "тагъ авун — поджаривать", pre1962: "ттагъ", aspirated: false },
+        { gloss: "свод, купол", pre1962: "тагъ", aspirated: true }
+      ],
+      "тай": [
+        { gloss: "жеребёнок", pre1962: "ттай", aspirated: false },
+        { gloss: "кипа, тюк, ровесник, сверстник", pre1962: "тай", aspirated: true }
+      ],
+      "тар": [
+        { gloss: "дерево", pre1962: "ттар", aspirated: false },
+        { gloss: "тара", pre1962: "тар", aspirated: true }
+      ],
+      "тара": [
+        { gloss: "на дереве (местн. п. от ттар)", pre1962: "ттара", aspirated: false },
+        { gloss: "тара, упаковка; родня (гухум-тара)", pre1962: "тара", aspirated: true }
+      ],
+      "таяр": [
+        { gloss: "мн. ч. от тай [ттай]", pre1962: "ттаяр", aspirated: false },
+        { gloss: "мн. ч. от тай I, II", pre1962: "таяр", aspirated: true }
+      ],
+      "тум": [
+        { gloss: "хвост", pre1962: "ттум", aspirated: false },
+        { gloss: "семя, семена", pre1962: "тум", aspirated: true }
+      ],
+      "тумар": [
+        { gloss: "хвосты; остатки, охвостье", pre1962: "ттумар", aspirated: false },
+        { gloss: "семена", pre1962: "тумар", aspirated: true }
+      ],
+      "тумарин": [
+        { gloss: "хвостов; остатков (род. п.)", pre1962: "ттумарин", aspirated: false },
+        { gloss: "семенной, семян (род. п.)", pre1962: "тумарин", aspirated: true }
+      ],
+      "тумуниз": [
+        { gloss: "хвосту, черенку (дат. п.)", pre1962: "ттумуниз", aspirated: false },
+        { gloss: "на семена, на развод (дат. п.)", pre1962: "тумуниз", aspirated: true }
+      ],
+      "тумуникай": [
+        { gloss: "под хвост, из хвоста (исх. п.)", pre1962: "ттумуникай", aspirated: false },
+        { gloss: "из семян (исх. п.)", pre1962: "тумуникай", aspirated: true }
+      ],
+      "тумунин": [
+        { gloss: "хвостовой, курдючный; черенка", pre1962: "ттумунин", aspirated: false },
+        { gloss: "семенной, семени", pre1962: "тумунин", aspirated: true }
+      ],
+      "тун": [
+        { gloss: "класть, вставлять, помещать, совать", pre1962: "ттун", aspirated: false },
+        { gloss: "оставлять", pre1962: "тун", aspirated: true }
+      ],
+      "туна": [
+        { gloss: "положив, вложив, упаковав", pre1962: "ттуна", aspirated: false },
+        { gloss: "оставив, дав, позволив", pre1962: "туна", aspirated: true }
+      ],
+      "тунвай": [
+        { gloss: "вложенный, вставленный", pre1962: "ттунвай", aspirated: false },
+        { gloss: "оставленный (напр. под залежь, бороду)", pre1962: "тунвай", aspirated: true }
+      ],
+      "тунин": [
+        { gloss: "вкладывания, проводов (род. п.)", pre1962: "ттунин", aspirated: false },
+        { gloss: "понуждения, оставления (род. п.)", pre1962: "тунин", aspirated: true }
+      ],
+      "тур": [
+        { gloss: "повел. ф. от тун [ттун] I, II", pre1962: "ттур", aspirated: false },
+        { gloss: "повел. ф. от тун I, II, меч, сабля", pre1962: "тур", aspirated: true }
+      ],
+      "турла": [
+        { gloss: "когда положили / включили", pre1962: "ттурла", aspirated: false },
+        { gloss: "когда оставили", pre1962: "турла", aspirated: true }
+      ],
+      "це": [
+        { gloss: "в воде", pre1962: "цце", aspirated: false },
+        { gloss: "дай!", pre1962: "це", aspirated: true }
+      ],
+      "чам": [
+        { gloss: "жених, новобрачный", pre1962: "ччам", aspirated: false },
+        { gloss: "кривизна", pre1962: "чам", aspirated: true }
+      ],
+      "чамар": [
+        { gloss: "мн. ч. от чам [ччам]", pre1962: "ччамар", aspirated: false },
+        { gloss: "чамар", pre1962: "чамар", aspirated: true }
+      ],
+      "чан": [
+        { gloss: "душа", pre1962: "ччан", aspirated: false },
+        { gloss: "чан", pre1962: "чан", aspirated: true }
+      ],
+      "чара": [
+        { gloss: "отдельный, обособленный, отчуждённый", pre1962: "ччара", aspirated: false },
+        { gloss: "выход, средство", pre1962: "чара", aspirated: true }
+      ],
+      "чарарал": [
+        { gloss: "на игральных картах (от ччар)", pre1962: "ччарарал", aspirated: false },
+        { gloss: "на бумагах, документах (от чар)", pre1962: "чарарал", aspirated: true }
+      ],
+      "чеб": [
+        { gloss: "глина", pre1962: "ччеб", aspirated: false },
+        { gloss: "они сами", pre1962: "чеб", aspirated: true }
+      ],
+      "чил": [
+        { gloss: "земля, почва", pre1962: "ччил", aspirated: false },
+        { gloss: "сетка", pre1962: "чил", aspirated: true }
+      ],
+      "чимиз": [
+        { gloss: "целев. ф. от чимун [ччимун]", pre1962: "ччимиз", aspirated: false },
+        { gloss: "пока горячо, тепло", pre1962: "чимиз", aspirated: true }
+      ],
+      "чимиз-чимиз": [
+        { gloss: "впихивая, втискивая, надавливая", pre1962: "ччимиз-ччимиз", aspirated: false },
+        { gloss: "пока горячо, тепло", pre1962: "чимиз-чимиз", aspirated: true }
+      ],
+      "чимун": [
+        { gloss: "давить, прессовать, вталкивать", pre1962: "ччимун", aspirated: false },
+        { gloss: "см. чими (чими авун)", pre1962: "чимун", aspirated: true }
+      ],
+      "чин": [
+        { gloss: "лицо, физиономия, лик", pre1962: "ччин", aspirated: false },
+        { gloss: "чин, погон, китайский", pre1962: "чин", aspirated: true }
+      ],
+      "чина": [
+        { gloss: "на лице, в лице", pre1962: "ччина", aspirated: false },
+        { gloss: "у нас, в наших краях (от чун «мы»)", pre1962: "чина", aspirated: true }
+      ],
+      "чинар": [
+        { gloss: "лица; страницы; головки сапог", pre1962: "ччинар", aspirated: false },
+        { gloss: "чинара, платан, серебристый тополь", pre1962: "чинар", aspirated: true }
+      ],
+      "чини": [
+        { gloss: "тайный (ччини авун); лицо (эрг. п.)", pre1962: "ччини", aspirated: false },
+        { gloss: "фарфор, фаянс", pre1962: "чини", aspirated: true }
+      ],
+      "чиниз": [
+        { gloss: "лицу, на лицо (дат. п.)", pre1962: "ччиниз", aspirated: false },
+        { gloss: "к нам (дат. п. от чун «мы»)", pre1962: "чиниз", aspirated: true }
+      ],
+      "чинни": [
+        { gloss: "и лицо, и лицевая сторона", pre1962: "ччинни", aspirated: false },
+        { gloss: "что касается знания (чинни заз ам...)", pre1962: "чинни", aspirated: true }
+      ],
+      "чуру": [
+        { gloss: "борода", pre1962: "ччуру", aspirated: false },
+        { gloss: "чуру ранг — грязно-серый цвет", pre1962: "чуру", aspirated: true }
+      ]
+    };
+
+    // Базовый набор однозначно непридыхательных начальных слов (1950 + 1966 + Хаспельмат; 0 пересечений с омографами)
+    const BUILTIN_UNASPIRATED_INITIAL = new Set([
+      "калар", "калвал", "калер", "калери", "калериз", "калерин", "кали", "калин",
+      "калихъ", "кам", "камар", "камаралди", "камарин", "камни", "камуни", "камунин",
+      "кап", "капар", "карар", "каш", "квал", "кван", "квекай", "квелди",
+      "квяна", "киредин", "куда", "куни", "куниз", "куникди", "курд", "куьз",
+      "куьл", "куьлег", "куьлуь", "куьна", "куьнай", "куьнайни", "куьнал", "куьналди",
+      "куьналдини", "куьнив", "куьниз", "куьнизни", "куьникай", "куьникайни", "куьникни", "куьнин",
+      "куьнинни", "куьнихъ", "куьнкайни", "куьнлай", "паб", "пагв", "пад", "пара",
+      "парар", "парарилай", "парарин", "парин", "парни", "парцелай", "парцив", "парцин",
+      "патар", "пекер", "пекеракай", "пекерик", "пекерикай", "пекерин", "пекинив", "пикӀ",
+      "табни", "тагв", "тайча", "таквар", "там", "тамар", "тамун", "тапан",
+      "тапарар", "тапарарун", "тапархъан", "тапуни", "тараз", "тарай", "тарал", "таралай",
+      "таран", "тарар", "тарарал", "тарари", "тарариз", "тарарилай", "тарарин", "тарарини",
+      "тарцелай", "тарцикай", "тарцин", "тарч", "тваз", "твайи", "тумана", "тумарихъ",
+      "тумни", "тумуна", "тумунай", "тумуни", "тумунив", "тумунихъ", "тумухъан", "тумухъанвал",
+      "тунай", "туналди", "тунва", "тунвайди", "туниз", "турди", "туьд", "цегв",
+      "цеквер", "цур", "цуьк", "чамрахъ", "чаналамаз", "чанда", "чандал", "чанди",
+      "чандив", "чандивай", "чандиз", "чандик", "чандилай", "чандин", "чандихъ", "чансуз",
+      "чансузвал", "чарабруз", "чарабрулай", "чарабрун", "чарабур", "чаравал", "чаравун", "чарадаз",
+      "чарадан", "чараз", "чаразвай", "чарарикай", "чепед", "чепеда", "чепеди", "чепедикай",
+      "чепедин", "чепер", "чиле", "чиледай", "чилел", "чилелай", "чилер", "чилериз",
+      "чилерикай", "чилерин", "чили", "чилив", "чиливай", "чилиз", "чилик", "чиликай",
+      "чилин", "чилихъ", "чиляй", "чим", "чимна", "чинай", "чинал", "чиналай",
+      "чиналайвал", "чиналайвилелди", "чиналайди", "чинални", "чинвай", "чинвинеллай", "чинеба", "чинер",
+      "чинерар", "чинивди", "чиник", "чиникай", "чинилай", "чинин", "чинихъ", "чинлай",
+      "чинрай", "чинриз", "чинрин", "чинриндан", "чурудал", "чуруди", "чуруяр"
+    ]);
+
+    // Явные фонетические пометы [h] и срединных смычных из словаря Талибова-Гаджиева (1966)
+    const BUILTIN_EXPLICIT_PHONETIC = {
+      "акадрын": "акhадрын",
+      "акахьун": "акhахьун",
+      "акур": "аккур",
+      "акъачун": "акъачhун",
+      "бермек": "бермекh",
+      "быгъыц": "быгъыцh",
+      "вычиз": "вычhиз",
+      "галчикун": "галчикhун",
+      "гатдар": "гатhдаар",
+      "гаторар": "гатhорар",
+      "гатхьвар": "гатhхьвар",
+      "гатын": "гатhын",
+      "гуьгуьрт": "гуьгуьртh",
+      "гъалчин": "гъалчhин",
+      "гьеч": "гьечh",
+      "даркел": "даркhел",
+      "дергец": "дергецh",
+      "дуьргец": "дуьргецh",
+      "какырын": "кhакhырын",
+      "калчукун": "калчукhун",
+      "кичи": "кhичи",
+      "кук": "кhукh",
+      "кутын": "кhутын",
+      "папах": "пhапhах",
+      "пармак": "пармакh",
+      "тарт": "тhартh",
+      "теке": "тhекhе",
+      "теркел": "теркhел",
+      "терт": "тhертh",
+      "уьрт": "уьртh",
+      "уьч": "уьчh",
+      "хапак": "хапакh",
+      "хьатфар": "хьатhфар",
+      "чипкар": "чhипкhар"
+    };
+    // =========================================================================
+    // 2. ЯДРО ФОНОЛОГИЧЕСКОГО ТРАНСКРИБАТОРА
+    // =========================================================================
+
+    function normalizePalochka(text) {
+      return text
+        .replace(/([кптцчКПТЦЧ])[IІі1lӀӏ]/g, "$1Ӏ")
+        .replace(/([кптцчКПТЦЧ])!(?=[А-Яа-яЁё])/g, "$1Ӏ")
+        .replace(/ӏ/g, "Ӏ");
+    }
+
+    function basePh(ph) {
+      return ph.replace(/[ʲʷᶣ\u0303]/g, "");
+    }
+
+    function isVowel(ph) {
+      if (!ph) return false;
+      return VOWELS.has(ph.replace(/\u0303/g, ""));
+    }
+
+    function isVoicelessObstruent(ph) {
+      return VOICELESS_OBSTRUENTS.has(basePh(ph));
+    }
+
+    function isVoicelessFricative(ph) {
+      return VOICELESS_FRICATIVES.has(basePh(ph));
+    }
+
+    function hasTrueGeminateStem(wordClean) {
+      return TRUE_GEMINATE_STEMS.some((stem) => wordClean.startsWith(stem));
+    }
+
+    function isRussianLoan(wordClean, explicitPhoneticMap = BUILTIN_EXPLICIT_PHONETIC) {
+      if (explicitPhoneticMap && explicitPhoneticMap[wordClean]) return false;
+      for (const ch of wordClean) {
+        if (RUSSIAN_ONLY_CHARS.has(ch)) return true;
+      }
+      for (let i = 0; i < wordClean.length; i++) {
+        if (
+          wordClean[i] === "ъ" &&
+          (i === 0 || !"гкх".includes(wordClean[i - 1])) &&
+          i + 1 < wordClean.length &&
+          "еёюя".includes(wordClean[i + 1])
+        ) {
+          return true;
+        }
+      }
+      if (wordClean.startsWith("дуьнья")) return false;
+      for (let i = 0; i < wordClean.length; i++) {
+        if (wordClean[i] === "ь" && (i === 0 || !"гкух".includes(wordClean[i - 1]))) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function transcribeRussianLoan(wordClean) {
+      const ruMap = {
+        ...SINGLE_LETTERS,
+        "в": "v", "о": "o", "ы": "ɨ", "щ": "ɕː",
+        "ь": "ʲ", "ъ": "", "э": "e", "х": "x"
+      };
+      const softTriggers = "аеёиоуыэюяъь";
+      const out = [];
+      let i = 0;
+      while (i < wordClean.length) {
+        const dig = wordClean.slice(i, i + 2);
+        if (DIGRAPHS[dig]) {
+          out.push(DIGRAPHS[dig]);
+          i += 2;
+        } else {
+          const ch = wordClean[i];
+          const prevChar = i > 0 ? wordClean[i - 1] : "";
+          const afterTrigger = i === 0 || softTriggers.includes(prevChar);
+          if (ch === "е") {
+            out.push(afterTrigger ? "je" : "e");
+          } else if (ch === "ё") {
+            out.push(afterTrigger ? "jo" : "ʲo");
+          } else if (ch === "ю") {
+            out.push(afterTrigger ? "ju" : "ʲu");
+          } else if (ch === "я") {
+            out.push(afterTrigger ? "ja" : "ʲa");
+          } else {
+            out.push(ruMap[ch] !== undefined ? ruMap[ch] : ch);
+          }
+          i += 1;
+        }
+      }
+      return out.join("");
+    }
+
+    function applyLatinCase(latinStr, originalWord) {
+      if (!latinStr || !originalWord) return latinStr;
+      const lettersOnly = originalWord.replace(/[Ӏӏ\u0301\-]/g, "");
+      if (!lettersOnly) return latinStr;
+
+      const isAllCaps =
+        lettersOnly.length >= 2 &&
+        lettersOnly === lettersOnly.toUpperCase() &&
+        lettersOnly !== lettersOnly.toLowerCase();
+      if (isAllCaps) return latinStr.toUpperCase();
+
+      const firstChar = originalWord[0];
+      if (firstChar === firstChar.toUpperCase() && firstChar !== firstChar.toLowerCase()) {
+        return latinStr.replace(RE_LATIN_FIRST_LOWER, (m) => m.toUpperCase());
+      }
+      return latinStr;
+    }
+
+    function transcribeRussianLoanLatin(wordClean, cfg) {
+      const ruLat = {
+        "а": "a", "б": "b", "в": "v", "г": "g", "д": "d",
+        "ж": "zh", "з": "z", "и": "i", "к": "k", "л": "l",
+        "м": "m", "н": "n", "о": "o", "п": "p", "р": "r",
+        "с": "s", "т": "t", "у": "u", "ф": "f", "х": "x",
+        "ц": "c", "ч": "ch", "ш": "sh", "щ": "shch", "ы": "y",
+        "э": "e", "ъ": "", "ь": ""
+      };
+      const ruVowels = new Set(["а", "е", "ё", "и", "о", "у", "ы", "э", "ю", "я"]);
+      const out = [];
+      let i = 0;
+      const n = wordClean.length;
+      const latinQh = (cfg && cfg.latin_qh) || "qh";
+
+      while (i < n) {
+        const dig = wordClean.slice(i, i + 2);
+        if (DIGRAPHS[dig]) {
+          const ph = DIGRAPHS[dig];
+          if (ph === "y") out.push("y");
+          else if (ph === "qʰ") out.push(latinQh === "q" ? "q" : "qh");
+          else out.push(LATIN_CONSONANTS[ph] !== undefined ? LATIN_CONSONANTS[ph] : ph);
+          i += 2;
+          continue;
+        }
+
+        const ch = wordClean[i];
+        const prevCh = i > 0 ? wordClean[i - 1] : "";
+        const nextCh = i + 1 < n ? wordClean[i + 1] : "";
+        const afterBreak = i === 0 || ruVowels.has(prevCh) || prevCh === "ъ" || prevCh === "ь";
+
+        if (ch === "й") {
+          out.push(ruVowels.has(nextCh) ? "j" : "i");
+        } else if (ch === "е") {
+          out.push(afterBreak ? "je" : "e");
+        } else if (ch === "ё") {
+          if (afterBreak) out.push("jo");
+          else out.push("жшчщ".includes(prevCh) ? "o" : "jo");
+        } else if (ch === "ю") {
+          out.push("ju");
+        } else if (ch === "я") {
+          out.push("ja");
+        } else if (ch === "и" && ruVowels.has(prevCh)) {
+          out.push("ï");
+        } else {
+          out.push(ruLat[ch] !== undefined ? ruLat[ch] : ch);
+        }
+        i += 1;
+      }
+      return out.join("");
+    }
+
+    function tokensToLatin(labTokens, cfg) {
+      const out = [];
+      let pendingGrave = false;
+      const n = labTokens.length;
+      const latinQh = (cfg && cfg.latin_qh) || "qh";
+
+      const normTok = (t) => (t ? t.replace(/ː/g, "") : "");
+
+      for (let i = 0; i < n; i++) {
+        const tok = normTok(labTokens[i]);
+        const prevTok = i > 0 ? normTok(labTokens[i - 1]) : "";
+        const nextTok = i + 1 < n ? normTok(labTokens[i + 1]) : "";
+
+        // Гортанная смычка /ʔ/ -> гравис над смежной гласной (ваъ->wà, леъ->lè, шейэр->sheièr)
+        if (tok === "ʔ") {
+          if (prevTok && isVowel(prevTok) && LATIN_GRAVE[prevTok]) continue;
+          if (nextTok && isVowel(nextTok) && LATIN_GRAVE[nextTok]) {
+            pendingGrave = true;
+            continue;
+          }
+          out.push("`");
+          continue;
+        }
+
+        // Глайд /j/: j в начале слога, i в конце слога
+        if (tok === "j") {
+          out.push(nextTok && isVowel(nextTok) ? "j" : "i");
+          continue;
+        }
+
+        // Гласные + гравис + диерезис в зияниях (суал->süal, шаир->shaïr)
+        if (isVowel(tok)) {
+          const v = tok === "ɨ" ? "y" : tok;
+          const hasRightGlottal = nextTok === "ʔ" && Boolean(LATIN_GRAVE[v]);
+          if ((pendingGrave || hasRightGlottal) && LATIN_GRAVE[v]) {
+            out.push(LATIN_GRAVE[v]);
+            pendingGrave = false;
+          } else if (v === "u" && nextTok && isVowel(nextTok)) {
+            out.push("ü");
+          } else if (v === "i" && prevTok && isVowel(prevTok)) {
+            out.push("ï");
+          } else {
+            out.push(v);
+          }
+          continue;
+        }
+
+        // Лабиализованные согласные Cʷ -> base + u
+        if (tok.endsWith("ʷ")) {
+          const base = tok.slice(0, -1);
+          const mapped = base === "qʰ"
+            ? (latinQh === "q" ? "q" : "qh")
+            : (LATIN_CONSONANTS[base] !== undefined ? LATIN_CONSONANTS[base] : base);
+          out.push(mapped + "u");
+          continue;
+        }
+
+        if (tok === "qʰ") {
+          out.push(latinQh === "q" ? "q" : "qh");
+        } else {
+          out.push(LATIN_CONSONANTS[tok] !== undefined ? LATIN_CONSONANTS[tok] : tok);
+        }
+      }
+      return out.join("");
+    }
+
+    function findProtectedWPositions(wordClean) {
+      const protectedSet = new Set();
+      const vowelRe = /[аеиуэюя]|уь/;
+      for (const sufRe of [
+        /(вал|вил|вди|вай|ви)(?:ди|да|ни|ла|тӀа|ай|аз|ал|ак|ахъ|ав|ар|ер|и|ин|из|елди)?$/g,
+        /(зва|зма|нва|нма)[а-яёӀ]*$/g
+      ]) {
+        let m;
+        while ((m = sufRe.exec(wordClean)) !== null) {
+          const prefix = wordClean.slice(0, m.index);
+          if (vowelRe.test(prefix)) {
+            const wOffset = m[0].indexOf("в");
+            if (wOffset !== -1) protectedSet.add(m.index + wOffset);
+          }
+        }
+      }
+      const walIdx = wordClean.search(/вал(?:ди|да|ни|ла|тӀа|ай|аз|ал|ак|ахъ|ав|е[а-яёӀ]*|и[а-яёӀ]*)$/);
+      if (walIdx !== -1 && vowelRe.test(wordClean.slice(0, walIdx))) {
+        protectedSet.add(walIdx);
+      }
+      return protectedSet;
+    }
+
+    function tokenizeLezgian(wordWithStress, pre1962Digraphs = true, explicitPhonetic = null) {
+      let manualStressCharIdx = null;
+      const cleanChars = [];
+      for (const ch of wordWithStress) {
+        if (ch === "\u0301") {
+          manualStressCharIdx = cleanChars.length - 1;
+        } else {
+          cleanChars.push(ch);
+        }
+      }
+      const origClean = cleanChars.join("");
+      const sourceStr = explicitPhonetic || origClean;
+      const wordClean = origClean;
+      const protectedCharW = findProtectedWPositions(sourceStr.replace(/[hʰ]/g, ""));
+
+      const tokens = [];
+      const protectedTokenW = new Set();
+      const forcedPre1962Indices = new Set();
+      const forcedAspiratedIndices = new Set();
+      let manualStressVowelIdx = null;
+      let prevWasStandaloneSoft = false;
+      let forcedPre1962Unaspirated = false;
+      let usedPre1962Medial = false;
+      let i = 0;
+      const n = sourceStr.length;
+      const allowPre1962 = pre1962Digraphs && !hasTrueGeminateStem(wordClean);
+
+      // Заместительное удлинение при утрате /ʁ/ (ягъун -> язава /jaːzawa/, хкягъун -> хкязава /χkæːzawa/)
+      let compVowelCharIdx = -1;
+      const compMatch = wordClean.match(/^(хъикя|алакя|галакя|экя|хкя|кя|я)(зава|завай|зма|зама|нава|навай|нама|на|нва|нма)/);
+      if (compMatch && !explicitPhonetic) {
+        compVowelCharIdx = compMatch[1].length - 1;
+      } else if (wordClean === "кя" && !explicitPhonetic) {
+        compVowelCharIdx = 1;
+      }
+
+      // Начальные дореформенные диграфы кк, пп, тт, цц, чч (не перед Ӏ/ъ/ь)
+      if (
+        allowPre1962 &&
+        n >= 3 &&
+        PRE1962_DOUBLES.has(sourceStr.slice(0, 2)) &&
+        !"Ӏъь".includes(sourceStr[2])
+      ) {
+        tokens.push(SINGLE_LETTERS[sourceStr[0]]);
+        forcedPre1962Indices.add(0);
+        forcedPre1962Unaspirated = true;
+        i = 2;
+      }
+
+      let cleanOffset = i;
+      while (i < n) {
+        const prevToken = tokens.length > 0 ? tokens[tokens.length - 1] : "";
+        const prevIsVowel = prevToken !== "" && isVowel(prevToken);
+        const prevIsGlottal = prevToken === "ʔ";
+
+        // Явные маркеры придыхания h / ʰ из словаря 1966 г.
+        if (sourceStr[i] === "h" || sourceStr[i] === "ʰ") {
+          for (let k = tokens.length - 1; k >= 0; k--) {
+            const b = basePh(tokens[k]);
+            if (ASPIRABLE[b]) {
+              forcedAspiratedIndices.add(k);
+              break;
+            }
+            if (tokens[k] !== "w") break;
+          }
+          i += 1;
+          continue;
+        }
+
+        // Срединные дореформенные диграфы (напр. гаттун, паччагь, къуччагъ, аккур)
+        if (
+          allowPre1962 &&
+          i > 0 &&
+          i + 2 < n &&
+          PRE1962_DOUBLES.has(sourceStr.slice(i, i + 2)) &&
+          !"Ӏъь".includes(sourceStr[i + 2])
+        ) {
+          tokens.push(SINGLE_LETTERS[sourceStr[i]]);
+          forcedPre1962Indices.add(tokens.length - 1);
+          usedPre1962Medial = true;
+          prevWasStandaloneSoft = false;
+          i += 2;
+          cleanOffset += 2;
+          continue;
+        }
+
+        const dig = sourceStr.slice(i, i + 2);
+        if (DIGRAPHS[dig]) {
+          const ph = DIGRAPHS[dig];
+          tokens.push(ph);
+          if ((manualStressCharIdx === cleanOffset || manualStressCharIdx === cleanOffset + 1) && isVowel(ph)) {
+            manualStressVowelIdx = tokens.length - 1;
+          }
+          prevWasStandaloneSoft = false;
+          i += 2;
+          cleanOffset += 2;
+          continue;
+        }
+
+        if (dig === "аа") {
+          tokens.push("aː");
+          if (manualStressCharIdx === cleanOffset || manualStressCharIdx === cleanOffset + 1) {
+            manualStressVowelIdx = tokens.length - 1;
+          }
+          prevWasStandaloneSoft = false;
+          i += 2;
+          cleanOffset += 2;
+          continue;
+        }
+        if (dig === "яя" && i > 0 && !prevIsVowel && !prevWasStandaloneSoft) {
+          tokens.push("æː");
+          if (manualStressCharIdx === cleanOffset || manualStressCharIdx === cleanOffset + 1) {
+            manualStressVowelIdx = tokens.length - 1;
+          }
+          prevWasStandaloneSoft = false;
+          i += 2;
+          cleanOffset += 2;
+          continue;
+        }
+
+        const ch = sourceStr[i];
+        const isCompV = i === compVowelCharIdx;
+        if (ch === "е") {
+          if (i === 0 || prevIsVowel || prevIsGlottal || prevWasStandaloneSoft) {
+            tokens.push("j", "e");
+          } else {
+            tokens.push("e");
+          }
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
+          prevWasStandaloneSoft = false;
+        } else if (ch === "э") {
+          if (i === 0 || prevIsVowel || prevIsGlottal) {
+            tokens.push("e");
+          } else {
+            tokens.push("ʔ", "e");
+          }
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
+          prevWasStandaloneSoft = false;
+        } else if (ch === "я") {
+          if (i === 0 || prevIsVowel || prevIsGlottal || prevWasStandaloneSoft) {
+            tokens.push("j", isCompV ? "aː" : "a");
+          } else {
+            tokens.push(isCompV ? "æː" : "æ");
+          }
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
+          prevWasStandaloneSoft = false;
+        } else if (ch === "ю") {
+          tokens.push("j", "u");
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
+          prevWasStandaloneSoft = false;
+        } else if (ch === "ь") {
+          prevWasStandaloneSoft = true;
+        } else if (ch === "ы") {
+          tokens.push("ɨ");
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
+          prevWasStandaloneSoft = false;
+        } else if (ch === "о") {
+          tokens.push("o");
+          if (manualStressCharIdx === cleanOffset) manualStressVowelIdx = tokens.length - 1;
+          prevWasStandaloneSoft = false;
+        } else if (SINGLE_LETTERS[ch]) {
+          const ph = SINGLE_LETTERS[ch];
+          tokens.push(ph);
+          if (ch === "в" && protectedCharW.has(cleanOffset)) {
+            protectedTokenW.add(tokens.length - 1);
+          }
+          if (manualStressCharIdx === cleanOffset && isVowel(ph)) {
+            manualStressVowelIdx = tokens.length - 1;
+          }
+          prevWasStandaloneSoft = false;
+        } else {
+          tokens.push(ch);
+          prevWasStandaloneSoft = false;
+        }
+        i += 1;
+        cleanOffset += 1;
+      }
+
+      return {
+        tokens,
+        manualStressVowelIdx,
+        protectedTokenW,
+        wordClean,
+        forcedPre1962Unaspirated,
+        usedPre1962Medial,
+        forcedPre1962Indices,
+        forcedAspiratedIndices
+      };
+    }
+
+    function applyLabialization(tokens, protectedTokenW) {
+      const merged = [];
+      const indexMap = {};
+      let i = 0;
+      while (i < tokens.length) {
+        if (
+          i + 1 < tokens.length &&
+          LABIALIZABLE.has(tokens[i]) &&
+          tokens[i + 1] === "w" &&
+          !protectedTokenW.has(i + 1) &&
+          !(i + 2 < tokens.length && tokens[i + 2] === "i")
+        ) {
+          indexMap[i] = merged.length;
+          merged.push(tokens[i] + "ʷ");
+          i += 2;
+        } else {
+          indexMap[i] = merged.length;
+          merged.push(tokens[i]);
+          i += 1;
+        }
+      }
+      return { tokens: merged, indexMap };
+    }
+
+    function endsWithConsonantCluster(s) {
+      const reV = /уь|аа|яя|[аеиуэюяыо]/g;
+      let lastVEnd = 0;
+      let m;
+      while ((m = reV.exec(s)) !== null) {
+        lastVEnd = m.index + m[0].length;
+      }
+      const tail = s.slice(lastVEnd);
+      if (!tail) return false;
+      const units = tail.match(/(?:гъ|гь|къ|кь|кӀ|пӀ|тӀ|хъ|хь|цӀ|чӀ|[бвгджзйклмнпрстфхцчшщъ])в?/g) || [];
+      return units.length >= 2;
+    }
+
+    function endsWithCyrVowel(s) {
+      if (!s) return false;
+      return s.endsWith("уь") || "аеиуэюяыо".includes(s[s.length - 1]);
+    }
+
+    function predictStressIndex(wordClean, tokens) {
+      const vowelIndices = [];
+      tokens.forEach((tok, idx) => { if (isVowel(tok)) vowelIndices.push(idx); });
+      if (vowelIndices.length === 0) return null;
+      if (vowelIndices.length === 1) return vowelIndices[0];
+
+      const cyrVowelRe = /уь|аа|яя|[аеиуэюяыо]/g;
+      let stem = wordClean;
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const suf of NEUTRAL_CASE_SUFFIXES) {
+          if (!(stem.endsWith(suf) && stem.length > suf.length)) continue;
+          const candidate = stem.slice(0, -suf.length);
+          const candVCount = (candidate.match(cyrVowelRe) || []).length;
+          if (candVCount === 0) continue;
+          // Синкопированное -р-и* бывает только после многосложных основ (>= 2 гласных)
+          if (PLURAL_SYNC_RI_SUFFIXES.has(suf) && candVCount < 2) continue;
+          // Защита корней на -ни (мани, пӀини, къени, афни, чини)
+          if (suf === "ни" && candVCount === 1) {
+            if (NON_ENCLITIC_NI_WORDS.has(stem)) continue;
+            if (endsWithCyrVowel(candidate) && !MONOSYLLABIC_NI_VOWEL_STEMS.has(candidate)) continue;
+          }
+          stem = candidate;
+          changed = true;
+          break;
+        }
+      }
+
+      // Глагольные нейтральные окончания снимаем не более одного раза
+      for (const suf of NEUTRAL_VERB_SUFFIXES) {
+        if (!(stem.endsWith(suf) && stem.length > suf.length)) continue;
+        const candidate = stem.slice(0, -suf.length);
+        const candVCount = (candidate.match(cyrVowelRe) || []).length;
+        if (candVCount === 0) continue;
+        // В односложных сильных глаголах -у́н/-и́з ударны (§6.2.1); нейтральны на CVCC и многосложных
+        if ((suf === "ун" || suf === "из") && candVCount === 1) {
+          if (!endsWithConsonantCluster(candidate) && !WEAK_CVC_VERB_ROOTS.has(candidate)) continue;
+        }
+        // Защита неглагольных слов на -да (гада, ада, сада, вада)
+        if (suf === "да" && candVCount === 1 && endsWithCyrVowel(candidate)) {
+          if (!MONOSYLLABIC_DA_VERBS.has(candidate)) continue;
+        }
+        stem = candidate;
+        break;
+      }
+
+      const stemVowelsRaw = (stem.match(cyrVowelRe) || []).length;
+
+      for (const suf of STRESS_ATTRACTING_SUFFIXES) {
+        if (stem.endsWith(suf) && stem.length > suf.length && !NON_SUFFIX_KAR_DAR.has(stem)) {
+          return vowelIndices[Math.min(stemVowelsRaw, vowelIndices.length) - 1];
+        }
+      }
+
+      if (INITIAL_STRESS_STEMS.has(stem)) return vowelIndices[0];
+
+      if (stem.startsWith("бей") && stemVowelsRaw >= 2) {
+        return BEJ_SECOND_STRESS.has(stem) ? vowelIndices[1] : vowelIndices[0];
+      }
+
+      if (LATE_STRESS_STEMS[stem] !== undefined && LATE_STRESS_STEMS[stem] < vowelIndices.length) {
+        return vowelIndices[LATE_STRESS_STEMS[stem]];
+      }
+
+      let stemVowels = stemVowelsRaw;
+      if (stem.endsWith("ар") && stemVowels >= 3) {
+        stem = stem.slice(0, -2);
+        stemVowels -= 1;
+      }
+
+      return stemVowels >= 2 ? vowelIndices[1] : vowelIndices[0];
+    }
+
+    function applyPretonicSyncope(tokens, stressIdx, rulesLog) {
+      const vowelIndices = [];
+      tokens.forEach((tok, idx) => { if (isVowel(tok)) vowelIndices.push(idx); });
+      if (stressIdx === null || vowelIndices.length < 2 || stressIdx !== vowelIndices[1]) {
+        return { tokens, stressIdx, shifted: false };
+      }
+
+      const vIdx = vowelIndices[0];
+      const v = tokens[vIdx];
+      if (!HIGH_VOWELS.has(v) || vIdx === 0) return { tokens, stressIdx, shifted: false };
+
+      const c1 = tokens[vIdx - 1];
+      if (!isVoicelessObstruent(c1)) return { tokens, stressIdx, shifted: false };
+
+      let c2 = null;
+      if (vIdx + 1 < tokens.length && isVoicelessObstruent(tokens[vIdx + 1])) {
+        c2 = tokens[vIdx + 1];
+      } else if (
+        vIdx + 2 < tokens.length &&
+        tokens[vIdx + 1] === "r" &&
+        isVoicelessObstruent(tokens[vIdx + 2])
+      ) {
+        c2 = tokens[vIdx + 2];
+      } else {
+        return { tokens, stressIdx, shifted: false };
+      }
+
+      if (isVoicelessFricative(c1) && isVoicelessFricative(c2)) {
+        return { tokens, stressIdx, shifted: false };
+      }
+
+      // По правилу 4.3.4 после начального абруптивого перед непридыхательным/придыхательным смычным синкопа не происходит (кӀута → [k’uˈtʰʌ])
+      if (EJECTIVES.has(basePh(c1)) && ASPIRABLE[basePh(c2)]) {
+        return { tokens, stressIdx, shifted: false };
+      }
+
+      let sec = "";
+      if (v === "i") {
+        sec = POSTALVEOLARS.has(basePh(c1)) ? "" : "ʲ";
+      } else if (v === "u") {
+        sec = "ʷ";
+      } else if (v === "y") {
+        sec = POSTALVEOLARS.has(basePh(c1)) ? "ʷ" : "ᶣ";
+      }
+
+      const newC1 = sec && c1.includes(sec) ? c1 : c1 + sec;
+      const newTokens = [...tokens.slice(0, vIdx - 1), newC1, ...tokens.slice(vIdx + 1)];
+      if (rulesLog) rulesLog.add("синкопа");
+      return { tokens: newTokens, stressIdx: stressIdx - 1, shifted: true, removedIdx: vIdx };
+    }
+
+    function applyAspirationRules(
+      tokens,
+      stressIdx,
+      rulesLog,
+      forcedInitialAspiration = null,
+      defaultInitialAspiration = true,
+      forcedUnaspiratedIndices = null,
+      forcedAspiratedIndices = null,
+      defaultMedialAspiration = true
+    ) {
+      const vowelIndices = [];
+      tokens.forEach((tok, idx) => { if (isVowel(tok)) vowelIndices.push(idx); });
+
+      let secondSyllableOnset = null;
+      if (vowelIndices.length >= 2 && vowelIndices[1] > vowelIndices[0] + 1) {
+        const candOnset = vowelIndices[1] - 1;
+        if (!isVowel(tokens[candOnset])) {
+          secondSyllableOnset = candOnset;
+        }
+      }
+
+      const aspirate = (ph) => {
+        const b = basePh(ph);
+        const mods = ph.slice(b.length);
+        return ASPIRABLE[b] ? ASPIRABLE[b] + mods : ph;
+      };
+
+      // Проверка правила 4.3.5: если ударный слог (не 1-й) начинается с гарантированно непридыхательного глухого смычного
+      // (увулярный /q/ или явно размеченный непридыхательный /C/), начальный смычный также непридыхателен
+      let rule435BlocksInitialAsp = false;
+      if (
+        vowelIndices.length >= 2 &&
+        stressIdx !== null &&
+        stressIdx === vowelIndices[1] &&
+        secondSyllableOnset !== null
+      ) {
+        const onsetBase = basePh(tokens[secondSyllableOnset]);
+        const onsetNextIsVl =
+          secondSyllableOnset + 1 < tokens.length &&
+          isVoicelessObstruent(tokens[secondSyllableOnset + 1]);
+        const onsetKnownUnasp =
+          onsetBase === "q" ||
+          (forcedUnaspiratedIndices && forcedUnaspiratedIndices.has(secondSyllableOnset));
+        if (onsetKnownUnasp && !onsetNextIsVl) {
+          rule435BlocksInitialAsp = true;
+        }
+      }
+
+      const result = [...tokens];
+      for (let i = 0; i < result.length; i++) {
+        const ph = result[i];
+        const b = basePh(ph);
+        if (!ASPIRABLE[b]) continue;
+
+        if (forcedAspiratedIndices && forcedAspiratedIndices.has(i)) {
+          result[i] = aspirate(ph);
+          continue;
+        }
+
+        const prevIsVl = i > 0 && isVoicelessObstruent(result[i - 1]);
+        const nextIsVl = i + 1 < result.length && isVoicelessObstruent(result[i + 1]);
+        const nextSameGem = i + 1 < result.length && basePh(result[i + 1]) === b;
+        const nextRVl = i + 2 < result.length && result[i + 1] === "r" && isVoicelessObstruent(result[i + 2]);
+        const prevRVl = i >= 2 && result[i - 1] === "r" && isVoicelessObstruent(result[i - 2]);
+
+        // Первая часть истинной геминаты не придыхается (гьатта → [ˈhattʌ], а не [ˈhatʰtʌ])
+        if (nextSameGem) {
+          result[i] = ph;
+          continue;
+        }
+
+        // Явный дореформенный срединный/начальный непридыхательный
+        if (forcedUnaspiratedIndices && forcedUnaspiratedIndices.has(i) && !(nextIsVl || nextRVl)) {
+          result[i] = ph;
+          continue;
+        }
+
+        // Явный выбор придыхания для начального согласного (омограф, словарь 1950/1966 г. или ручной тумблер)
+        if (i === 0 && forcedInitialAspiration !== null && !(nextIsVl || nextRVl)) {
+          result[i] = forcedInitialAspiration ? aspirate(ph) : ph;
+          continue;
+        }
+
+        if (nextIsVl || nextRVl) {
+          result[i] = aspirate(ph);
+          if (rulesLog) rulesLog.add("придыхание");
+        } else if (prevIsVl || prevRVl) {
+          result[i] = ph;
+        } else if (stressIdx !== null && i > stressIdx) {
+          result[i] = aspirate(ph);
+          if (rulesLog) rulesLog.add("придыхание");
+        } else if (EJECTIVES.has(basePh(result[0])) && i === secondSyllableOnset) {
+          result[i] = aspirate(ph);
+          if (rulesLog) rulesLog.add("придыхание");
+        } else if (i === 0 && defaultInitialAspiration) {
+          if (rule435BlocksInitialAsp) {
+            result[i] = ph;
+            if (rulesLog) rulesLog.add("правило 4.3.5");
+          } else {
+            result[i] = aspirate(ph);
+          }
+        } else if (i > 0 && defaultMedialAspiration) {
+          result[i] = aspirate(ph);
+        }
+      }
+      return result;
+    }
+
+    function applyNarrowAllophones(tokens, stressIdx, wordClean, cfg, rulesLog) {
+      let res = [...tokens];
+      let curStressIdx = stressIdx;
+
+      // 1. Стяжение -ай/-яй/-ей → [aː]/[æː]/[eː] перед согласным или на конце многосложного слова (§3.2.1.2)
+      if (cfg.contract_aj) {
+        const initVCount = res.filter(isVowel).length;
+        if (initVCount >= 2) {
+          const outC = [];
+          const origStressIdx = curStressIdx;
+          let vowelsSeen = 0;
+          for (let i = 0; i < res.length; i++) {
+            const cur = res[i];
+            if (isVowel(cur)) vowelsSeen += 1;
+            const isDiphthongV = cur === "a" || cur === "æ" || cur === "e";
+            const nextIsJ = i + 1 < res.length && res[i + 1] === "j";
+            const afterJIsEndOrC = i + 2 >= res.length || !isVowel(res[i + 2]);
+            if (vowelsSeen >= 2 && isDiphthongV && nextIsJ && afterJIsEndOrC) {
+              outC.push(cur + "ː");
+              if (origStressIdx !== null && curStressIdx !== null && i + 1 < origStressIdx) {
+                curStressIdx -= 1;
+              }
+              i += 1; // пропустить "j"
+              if (rulesLog) rulesLog.add("стяжение");
+            } else {
+              outC.push(cur);
+            }
+          }
+          res = outC;
+        }
+      }
+
+      // 2. Метатеза конечной лабиализации (§5.8)
+      let skipMetathesisERound = -1;
+      if (cfg.metathesize_final_w && res.length >= 2 && res[res.length - 1].endsWith("ʷ")) {
+        const vIndices = [];
+        res.forEach((tok, idx) => { if (isVowel(tok)) vIndices.push(idx); });
+        if (vIndices.length > 0) {
+          const lastV = vIndices[vIndices.length - 1];
+          const onsetIdx = lastV - 1;
+          const onset = onsetIdx >= 0 && !isVowel(res[onsetIdx]) ? res[onsetIdx] : null;
+          const onsetCanLabialize = onset && !onset.endsWith("ʷ") && LABIALIZABLE.has(basePh(onset));
+
+          if (res[lastV] === "e" || res[lastV] === "a") {
+            if (onsetCanLabialize) {
+              res[res.length - 1] = res[res.length - 1].slice(0, -1);
+              res[onsetIdx] = onset + "ʷ";
+              if (res[lastV] === "e") skipMetathesisERound = lastV;
+              if (rulesLog) rulesLog.add("метатеза");
+            } else if (res[lastV] === "e") {
+              res[lastV] = "œ";
+              res[res.length - 1] = res[res.length - 1].slice(0, -1);
+              if (rulesLog) rulesLog.add("метатеза");
+            }
+          }
+        }
+      }
+
+      // 3. Аллофоны гласных /a/ и /e/
+      const vIndices = [];
+      res.forEach((tok, idx) => { if (isVowel(tok)) vIndices.push(idx); });
+
+      for (let k = 0; k < vIndices.length; k++) {
+        const idx = vIndices[k];
+        const ph = res[idx];
+        const prevPh = idx > 0 ? res[idx - 1] : "";
+        const nextPh = idx + 1 < res.length ? res[idx + 1] : "";
+        const nextNext = idx + 2 < res.length ? res[idx + 2] : "";
+        const inClosedSyllable = Boolean(nextPh) && (!nextNext || !isVowel(nextNext));
+
+        if (ph === "a") {
+          const beforeUvularOrClosedR = UVULARS.has(basePh(nextPh)) || (nextPh === "r" && inClosedSyllable);
+          const afterWRound = prevPh === "w" && (
+            cfg.round_a_after_w === "all" ||
+            (cfg.round_a_after_w === "closed" && inClosedSyllable) ||
+            (cfg.round_a_after_w === "stressed_closed" && inClosedSyllable && idx === curStressIdx)
+          );
+
+          if (beforeUvularOrClosedR) {
+            res[idx] = "a";
+          } else if (prevPh.endsWith("ʷ") || afterWRound) {
+            res[idx] = "ɔ";
+            if (rulesLog) rulesLog.add("/a/→[ɔ]");
+            if (cfg.drop_labial_before_rounded && prevPh.endsWith("ʷ")) {
+              res[idx - 1] = prevPh.slice(0, -1);
+            }
+          } else if (VOICELESS_STOPS.has(basePh(nextPh))) {
+            res[idx] = "a";
+          } else {
+            res[idx] = "ʌ";
+            if (rulesLog) rulesLog.add("/a/→[ʌ]");
+          }
+        } else if (ph === "e") {
+          const nearLabial = (prevPh.endsWith("ʷ") || nextPh.endsWith("ʷ")) && idx !== skipMetathesisERound;
+          if (nearLabial) {
+            res[idx] = "œ";
+          } else if (idx === curStressIdx) {
+            res[idx] = "ɛ";
+          } else if (
+            cfg.reduce_pretonic_e &&
+            curStressIdx !== null &&
+            idx < curStressIdx &&
+            k + 1 < vIndices.length &&
+            res[vIndices[k + 1]] === "i"
+          ) {
+            res[idx] = "ɪ";
+          } else {
+            res[idx] = "e";
+          }
+        }
+      }
+
+      // 4. Аллофоны согласных /l/, /r/, /n/, /x/ (/w/ всегда [w])
+      const NON_NASALIZING_NEXT = new Set(["m", "n", "ŋ", "ɴ", "l", "ɫ", "r", "j", "w"]);
+      const out = [];
+      let newStressIdx = curStressIdx;
+      for (let i = 0; i < res.length; i++) {
+        const ph = res[i];
+        const prevPh = i > 0 ? res[i - 1] : "";
+        const nextPh = i + 1 < res.length ? res[i + 1] : "";
+        const inCoda = !nextPh || !isVowel(nextPh);
+
+        if (ph === "l" && inCoda && BACK_VOWELS.has(prevPh)) {
+          out.push("ɫ");
+          if (rulesLog) rulesLog.add("темное [ɫ]");
+        } else if (cfg.palatalize_x && basePh(ph) === "x") {
+          const mods = ph.slice(1);
+          const nearFront =
+            FRONT_VOWELS.has(prevPh) ||
+            FRONT_VOWELS.has(nextPh) ||
+            prevPh === "j" ||
+            nextPh === "j" ||
+            mods.includes("ʲ") ||
+            mods.includes("ᶣ");
+          if (nearFront) {
+            const cleanMods = mods.replace("ʲ", "").replace("ᶣ", "ʷ");
+            out.push("ç" + cleanMods);
+            if (rulesLog) rulesLog.add("хь→[ç]");
+          } else {
+            out.push(ph);
+          }
+        } else if (
+          ph === "r" &&
+          i > 0 &&
+          i + 1 < res.length &&
+          isVoicelessObstruent(prevPh) &&
+          isVoicelessObstruent(nextPh)
+        ) {
+          out.push("r̥");
+          if (rulesLog) rulesLog.add("оглушение [r̥]");
+        } else if (ph === "n" && inCoda) {
+          if (nextPh && VELARS.has(basePh(nextPh))) {
+            out.push("ŋ");
+            if (rulesLog) rulesLog.add("ассимиляция /n/");
+          } else if (nextPh && UVULARS.has(basePh(nextPh))) {
+            out.push("ɴ");
+            if (rulesLog) rulesLog.add("ассимиляция /n/");
+          } else if (
+            cfg.nasalize_vn &&
+            out.length > 0 &&
+            isVowel(out[out.length - 1]) &&
+            (!nextPh || (!ALL_STOPS.has(basePh(nextPh)) && !NON_NASALIZING_NEXT.has(basePh(nextPh))))
+          ) {
+            const vPrev = out[out.length - 1];
+            out[out.length - 1] = vPrev.endsWith("ː")
+              ? vPrev.slice(0, -1) + "\u0303ː"
+              : vPrev + "\u0303";
+            if (curStressIdx !== null && newStressIdx !== null && i < curStressIdx) {
+              newStressIdx -= 1;
+            }
+            if (rulesLog) rulesLog.add("назализация");
+          } else {
+            out.push("n");
+          }
+        } else {
+          out.push(ph);
+        }
+      }
+
+      return { tokens: out, stressIdx: newStressIdx };
+    }
+
+    function insertStressMark(tokens, stressIdx) {
+      const vIndices = [];
+      tokens.forEach((tok, idx) => { if (isVowel(tok)) vIndices.push(idx); });
+      if (stressIdx === null || vIndices.length < 2 || stressIdx < 0 || stressIdx >= tokens.length) return tokens;
+
+      let pos;
+      if (stressIdx === vIndices[0]) {
+        pos = 0;
+      } else if (stressIdx > 0 && !isVowel(tokens[stressIdx - 1])) {
+        pos = stressIdx - 1;
+      } else {
+        pos = stressIdx;
+      }
+      return [...tokens.slice(0, pos), "ˈ", ...tokens.slice(pos)];
+    }
+
+    function analyzeWord(
+      word,
+      cfg,
+      lexicon,
+      homographDict = null,
+      unaspiratedSet = null,
+      forcedAspirationChoice = null,
+      explicitPhoneticDict = BUILTIN_EXPLICIT_PHONETIC
+    ) {
+      const wordNorm = normalizePalochka(word).toLowerCase().replace(/ӏ/g, "Ӏ");
+      const wordClean = wordNorm.replace(/\u0301/g, "");
+      const rules = new Set();
+
+      const explicitPhonetic = explicitPhoneticDict && explicitPhoneticDict[wordClean]
+        ? explicitPhoneticDict[wordClean]
+        : null;
+
+      if (isRussianLoan(wordClean, explicitPhoneticDict)) {
+        const ruIpa = transcribeRussianLoan(wordClean);
+        const ruLat = applyLatinCase(transcribeRussianLoanLatin(wordClean, cfg), word);
+        if (lexicon && lexicon[wordClean]) {
+          rules.add("словарь");
+          return {
+            original: word,
+            wordClean,
+            latin: ruLat,
+            phonemic: lexicon[wordClean],
+            narrow: lexicon[wordClean],
+            rules: Array.from(rules),
+            homographOptions: null,
+            isAmbiguousInitial: false,
+            initialAspirated: false,
+            initialBase: ""
+          };
+        }
+        rules.add("рус. заимств.");
+        return {
+          original: word,
+          wordClean,
+          latin: ruLat,
+          phonemic: ruIpa,
+          narrow: ruIpa,
+          rules: Array.from(rules),
+          homographOptions: null,
+          isAmbiguousInitial: false,
+          initialAspirated: false,
+          initialBase: ""
+        };
+      }
+
+      if (lexicon && lexicon[wordClean]) {
+        const { tokens: lexRaw, protectedTokenW: lexProtW } = tokenizeLezgian(wordNorm, cfg.pre1962_digraphs);
+        const { tokens: lexLab } = applyLabialization(lexRaw, lexProtW);
+        const lexLat = applyLatinCase(tokensToLatin(lexLab, cfg), word);
+        rules.add("словарь");
+        return {
+          original: word,
+          wordClean,
+          latin: lexLat,
+          phonemic: lexicon[wordClean],
+          narrow: lexicon[wordClean],
+          rules: Array.from(rules),
+          homographOptions: null,
+          isAmbiguousInitial: false,
+          initialAspirated: false,
+          initialBase: ""
+        };
+      }
+
+      const pre1962Check = cfg.pre1962_digraphs &&
+        !hasTrueGeminateStem(wordClean) &&
+        wordClean.length >= 3 &&
+        PRE1962_DOUBLES.has(wordClean.slice(0, 2)) &&
+        !"Ӏъь".includes(wordClean[2]);
+
+      const homographOptions = (!pre1962Check && homographDict && homographDict[wordClean])
+        ? homographDict[wordClean]
+        : null;
+
+      const isKnownUnaspirated = !pre1962Check && !homographOptions && unaspiratedSet && unaspiratedSet.has(wordClean);
+
+      // Для омографов и уже дореформенно удвоенных слов не подменяем форму 1966-пометой
+      const useExplicitPhonetic = !pre1962Check && !homographOptions && explicitPhonetic;
+
+      const {
+        tokens: rawTokens,
+        manualStressVowelIdx,
+        protectedTokenW,
+        forcedPre1962Unaspirated,
+        usedPre1962Medial,
+        forcedPre1962Indices,
+        forcedAspiratedIndices
+      } = tokenizeLezgian(wordNorm, cfg.pre1962_digraphs, useExplicitPhonetic ? explicitPhonetic : null);
+
+      const { tokens: labTokens, indexMap } = applyLabialization(rawTokens, protectedTokenW);
+
+      const mappedForcedIndices = new Set();
+      forcedPre1962Indices.forEach((origIdx) => {
+        if (indexMap[origIdx] !== undefined) mappedForcedIndices.add(indexMap[origIdx]);
+      });
+
+      const mappedForcedAspIndices = new Set();
+      forcedAspiratedIndices.forEach((origIdx) => {
+        if (indexMap[origIdx] !== undefined) mappedForcedAspIndices.add(indexMap[origIdx]);
+      });
+
+      // Срединные непридыхательные основы из §5.2 и дореформенных срединных диграфов
+      const normForMedial = forcedPre1962Unaspirated ? wordClean.slice(1) : wordClean;
+      if (MEDIAL_UNASPIRATED_SECOND_ONSET_STEMS.some((st) => normForMedial.startsWith(st))) {
+        const labVIndices = [];
+        labTokens.forEach((t, idx) => { if (isVowel(t)) labVIndices.push(idx); });
+        if (labVIndices.length >= 2 && labVIndices[1] > 0) {
+          const medialIdx = labVIndices[1] - 1;
+          if (ASPIRABLE[basePh(labTokens[medialIdx])] && !mappedForcedAspIndices.has(medialIdx)) {
+            mappedForcedIndices.add(medialIdx);
+            rules.add("5.2");
+          }
+        }
+      }
+
+      const baseStressIdx = manualStressVowelIdx !== null
+        ? (indexMap[manualStressVowelIdx] !== undefined ? indexMap[manualStressVowelIdx] : null)
+        : predictStressIndex(wordClean, labTokens);
+
+      let effectiveInitialAsp = null;
+      if (forcedPre1962Unaspirated) {
+        effectiveInitialAsp = false;
+        rules.add("до 1962");
+      } else if (mappedForcedAspIndices.has(0)) {
+        effectiveInitialAsp = true;
+      } else if (forcedAspirationChoice !== null) {
+        effectiveInitialAsp = Boolean(forcedAspirationChoice);
+      } else if (homographOptions) {
+        effectiveInitialAsp = Boolean(homographOptions[0].aspirated);
+      } else if (isKnownUnaspirated) {
+        effectiveInitialAsp = false;
+        rules.add("база 1950/66");
+      }
+
+      if (usedPre1962Medial) {
+        rules.add("до 1962");
+      }
+      if (useExplicitPhonetic) {
+        rules.add("база 1966");
+      }
+
+      // Широкая фонематическая
+      let phonemicTokens = applyAspirationRules(
+        labTokens,
+        baseStressIdx,
+        null,
+        effectiveInitialAsp,
+        cfg.default_initial_aspiration,
+        mappedForcedIndices,
+        mappedForcedAspIndices
+      );
+      if (cfg.mark_stress) {
+        phonemicTokens = insertStressMark(phonemicTokens, baseStressIdx);
+      }
+
+      // Узкая фонетическая
+      let narrowTokens = [...labTokens];
+      let narrowStressIdx = baseStressIdx;
+      const narrowForcedIndices = new Set(mappedForcedIndices);
+      const narrowForcedAspIndices = new Set(mappedForcedAspIndices);
+
+      if (cfg.enable_syncope) {
+        const sync = applyPretonicSyncope(narrowTokens, narrowStressIdx, rules);
+        narrowTokens = sync.tokens;
+        narrowStressIdx = sync.stressIdx;
+        if (sync.shifted) {
+          const shiftSet = (s) => {
+            const shiftedSet = new Set();
+            s.forEach((idx) => shiftedSet.add(idx > sync.removedIdx ? idx - 1 : idx));
+            s.clear();
+            shiftedSet.forEach((idx) => s.add(idx));
+          };
+          shiftSet(narrowForcedIndices);
+          shiftSet(narrowForcedAspIndices);
+        }
+      }
+
+      const firstBase = narrowTokens.length > 0 ? basePh(narrowTokens[0]) : "";
+      const nextIsVl = narrowTokens.length > 1 && isVoicelessObstruent(narrowTokens[1]);
+      const nextRVl = narrowTokens.length > 2 && narrowTokens[1] === "r" && isVoicelessObstruent(narrowTokens[2]);
+      const isAmbiguousInitial = !forcedPre1962Unaspirated && Boolean(ASPIRABLE[firstBase]) && !(nextIsVl || nextRVl);
+
+      narrowTokens = applyAspirationRules(
+        narrowTokens,
+        narrowStressIdx,
+        rules,
+        effectiveInitialAsp,
+        cfg.default_initial_aspiration,
+        narrowForcedIndices,
+        narrowForcedAspIndices
+      );
+      const initialAspirated = narrowTokens.length > 0 && narrowTokens[0].includes("ʰ");
+
+      if (homographOptions) {
+        rules.add("омограф");
+      } else if (forcedAspirationChoice !== null && isAmbiguousInitial) {
+        rules.add(initialAspirated ? "ручное Cʰ" : "ручное C");
+      }
+
+      const allo = applyNarrowAllophones(narrowTokens, narrowStressIdx, wordClean, cfg, rules);
+      narrowTokens = allo.tokens;
+      narrowStressIdx = allo.stressIdx;
+
+      if (cfg.mark_stress) {
+        narrowTokens = insertStressMark(narrowTokens, narrowStressIdx);
+      }
+
+      const latinWord = applyLatinCase(tokensToLatin(labTokens, cfg), word);
+
+      return {
+        original: word,
+        wordClean,
+        latin: latinWord,
+        phonemic: phonemicTokens.join(""),
+        narrow: narrowTokens.join(""),
+        rules: Array.from(rules),
+        homographOptions,
+        isAmbiguousInitial,
+        initialAspirated,
+        initialBase: firstBase
+      };
+    }
+
+    function transcribeText(
+      text,
+      cfg,
+      lexicon,
+      homographDict = null,
+      unaspiratedSet = null,
+      occurrenceChoices = null,
+      explicitPhoneticDict = BUILTIN_EXPLICIT_PHONETIC
+    ) {
+      const normalized = normalizePalochka(text);
+      const wordsAnalysis = [];
+      let wordIdx = 0;
+      const perWordCount = {};
+      const wordRe = /[А-Яа-яЁёӀ\u0301]+(?:-[А-Яа-яЁёӀ\u0301]+)*/g;
+
+      const phonemic = normalized.replace(wordRe, (match) => {
+        const curIdx = wordIdx++;
+        const wordClean = normalizePalochka(match).toLowerCase().replace(/ӏ/g, "Ӏ").replace(/\u0301/g, "");
+        const occIdx = perWordCount[wordClean] || 0;
+        perWordCount[wordClean] = occIdx + 1;
+        const choiceKey = `${wordClean}#${occIdx}`;
+
+        let choice = null;
+        if (occurrenceChoices && occurrenceChoices[choiceKey] !== undefined) {
+          choice = Boolean(occurrenceChoices[choiceKey]);
+        } else if (occurrenceChoices && occurrenceChoices[curIdx] && occurrenceChoices[curIdx].wordClean === wordClean) {
+          choice = Boolean(occurrenceChoices[curIdx].aspirated);
+        }
+
+        let res;
+        if (match.includes("-") && !(lexicon && lexicon[wordClean])) {
+          const parts = match.split("-");
+          const wholeHomOpts = homographDict && homographDict[wordClean] ? homographDict[wordClean] : null;
+          const wholeExplicit = explicitPhoneticDict && explicitPhoneticDict[wordClean] ? explicitPhoneticDict[wordClean] : null;
+          const wholePre1962 = cfg.pre1962_digraphs &&
+            !hasTrueGeminateStem(wordClean) &&
+            wordClean.length >= 3 &&
+            PRE1962_DOUBLES.has(wordClean.slice(0, 2)) &&
+            !"Ӏъь".includes(wordClean[2]);
+          let effectivePartChoice = choice;
+          if (!wholePre1962 && effectivePartChoice === null && wholeHomOpts) {
+            effectivePartChoice = Boolean(wholeHomOpts[0].aspirated);
+          }
+          const explicitParts = wholeExplicit ? wholeExplicit.split("-") : null;
+          const partResults = parts.map((p, pIdx) => {
+            const pClean = normalizePalochka(p).toLowerCase().replace(/ӏ/g, "Ӏ").replace(/\u0301/g, "");
+            const pExplicitDict = explicitParts && explicitParts[pIdx]
+              ? { ...explicitPhoneticDict, [pClean]: explicitParts[pIdx] }
+              : explicitPhoneticDict;
+            return analyzeWord(p, cfg, lexicon, homographDict, unaspiratedSet, effectivePartChoice, pExplicitDict);
+          });
+          const combinedRules = new Set();
+          partResults.forEach(pr => pr.rules.forEach(r => combinedRules.add(r)));
+          if (wholeHomOpts && !wholePre1962) combinedRules.add("омограф");
+          if (wholeExplicit && !wholeHomOpts && !wholePre1962) combinedRules.add("база 1966");
+          res = {
+            original: match,
+            wordClean,
+            latin: partResults.map(pr => pr.latin).join("-"),
+            phonemic: partResults.map(pr => pr.phonemic).join("-"),
+            narrow: partResults.map(pr => pr.narrow).join("-"),
+            rules: Array.from(combinedRules),
+            homographOptions: !wholePre1962 ? (wholeHomOpts || partResults[0].homographOptions) : null,
+            isAmbiguousInitial: partResults[0].isAmbiguousInitial,
+            initialAspirated: partResults[0].initialAspirated,
+            initialBase: partResults[0].initialBase
+          };
+        } else {
+          res = analyzeWord(match, cfg, lexicon, homographDict, unaspiratedSet, choice, explicitPhoneticDict);
+        }
+        res.wordIdx = curIdx;
+        res.choiceKey = choiceKey;
+        wordsAnalysis.push(res);
+        return res.phonemic;
+      });
+
+      let idx = 0;
+      const narrow = normalized.replace(wordRe, () => {
+        return wordsAnalysis[idx++].narrow;
+      });
+
+      let latIdx = 0;
+      const latin = normalized.replace(wordRe, () => {
+        return wordsAnalysis[latIdx++].latin;
+      });
+
+      return {
+        latin,
+        phonemic: phonemic ? `/${phonemic}/` : "",
+        narrow: narrow ? `[${narrow}]` : "",
+        words: wordsAnalysis
+      };
+    }
+
+    // =========================================================================
+    // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ, НАСТРОЙКИ И СЛОВАРЬ
+    // =========================================================================
+
+    const EXAMPLES = [
+      "Ваз лезги чӀал чизвани? Эхь, зун гъавурда ава.",
+      "Пакаман хийирар хьуй! Вун гьикӀ ава? Ви хизанар гьикӀ ава?",
+      "михьивал, кьей, ваз, лап, зак, заз, кӀвачӀ, экв, регъв, таркв, зун, жинс, ранг, ланхъун, крчар, шенпӀи, чӀал, гъил, кӀвал, кифер, тупӀал, цуьквер, шуьше, физвай, рикӀяй",
+      "экв, шейэр, месэла, дуьнья, чӀугвазвай, жизви, телевизордиз",
+      "михьивал, кас, тай, кьей, эхь, хьуй, писвал, гаттун, паччагь",
+      "чил, тар, тай, тум, тун, тур, чам, чин, кал, кар, пар, пек, пул, це, ччил, ттар"
+    ];
+
+    const SAMPLE_DATASET = [
+      { id: 1, topic: "приветствие", text_lez: "Пакаман хийирар хьуй! Вун гьикӀ ава? Ви хизанар гьикӀ ава?", text_ru: "Доброе утро! Как твои дела? Как твоя семья?" },
+      { id: 2, topic: "погода", text_lez: "Накь микьиз авай тир. Къе гьаваяр хъсанз ава, пака лап чими жеда.", text_ru: "Вчера было холодно. Сегодня погода хорошая, а завтра будет очень жарко." },
+      { id: 3, topic: "быт", text_lez: "Экуьнахъ зун нек ва фу къачуз физва. Нянрихъ зун телевизордиз килигзава.", text_ru: "По утрам я хожу за молоком и хлебом. По вечерам я смотрю телевизор." },
+      { id: 4, topic: "еда", text_lez: "Чи цӀун кӀвал чӀехиди я. Къе хинкӀал гьазурда.", text_ru: "У нас большая кухня. Сегодня будем готовить хинкал." },
+      { id: 5, topic: "родина", text_lez: "Чаз чи ватан гзаф кӀанда. Ана гегьенш чуьллер, тамар, дагълар, вацӀар ва шегьерар ава.", text_ru: "Мы очень любим нашу родину. Там есть широкие поля, леса, горы, реки и города." },
+      { id: 6, topic: "гостеприимство", text_lez: "Вун атуй, рагъ атуй! Ша, буюр, ацукь. Зун шад я вун акуна.", text_ru: "Добро пожаловать! Заходи, пожалуйста, садись. Я рад тебя видеть." },
+      { id: 7, topic: "труд", text_lez: "Зегьмет — вири уьмуьрдин дувул я. Виридалайни еке бахт инсандиз вичин зегьмет кӀан хьун я.", text_ru: "Труд — корень всей жизни. Самое большое счастье для человека — любить свой труд." },
+      { id: 8, topic: "общение", text_lez: "Ваз лезги чӀал чизвани? Эхь, зун гъавурда ава. Лезги чӀалал им гьикӀ жеда?", text_ru: "Ты знаешь лезгинский язык? Да, я понимаю. Как это будет по-лезгински?" },
+      { id: 9, topic: "село", text_lez: "Чи хуьруьн инсанри гьакъисагъвилелди зегьмет чӀугвазвай. Виликдай чи хуьруьхъ еке багълар авай.", text_ru: "Жители нашего села добросовестно трудились. Раньше в нашем селе были большие сады." },
+      { id: 10, topic: "пословицы", text_lez: "Бахт кӀанзаватӀа, инсанар кӀан хьухь. Вахтуни къумадикайни къван ийида.", text_ru: "Хочешь счастья — люби людей. Время и песок в камень превратит." }
+    ];
+
+    const RULE_TAG_STYLES = {
+      "синкопа": "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300",
+      "придыхание": "bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300",
+      "правило 4.3.5": "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300",
+      "база 1950": "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200",
+      "база 1950/66": "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200",
+      "база 1966": "bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-200",
+      "назализация": "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300",
+      "метатеза": "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300",
+      "/a/→[ɔ]": "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300",
+      "/a/→[ʌ]": "bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300",
+      "темное [ɫ]": "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300",
+      "оглушение [r̥]": "bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300",
+      "ассимиляция /n/": "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-300",
+      "стяжение": "bg-lime-100 text-lime-800 dark:bg-lime-900/50 dark:text-lime-300",
+      "хь→[ç]": "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300",
+      "омограф": "bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200",
+      "до 1962": "bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-300",
+      "ручное Cʰ": "bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300",
+      "ручное C": "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200",
+      "рус. заимств.": "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200",
+      "словарь": "bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900/50 dark:text-fuchsia-300"
+    };
+
+    let lexiconOverrides = {};
+    let customHomographs = {};
+    let customUnaspirated = [];
+    let customExplicitPhonetic = {};
+    let wordOccurrenceChoices = {};
+    let processedDataset = [];
+
+    function getMergedHomographs() {
+      return { ...BUILTIN_HOMOGRAPHS, ...customHomographs };
+    }
+
+    function getMergedUnaspiratedSet() {
+      return new Set([...BUILTIN_UNASPIRATED_INITIAL, ...customUnaspirated]);
+    }
+
+    function getMergedExplicitPhonetic() {
+      return { ...BUILTIN_EXPLICIT_PHONETIC, ...customExplicitPhonetic };
+    }
+
+    function loadLexicon() {
+      try {
+        const saved = localStorage.getItem("lez_ipa_lexicon");
+        lexiconOverrides = saved ? JSON.parse(saved) : {};
+      } catch (e) { lexiconOverrides = {}; }
+
+      try {
+        const savedHom = localStorage.getItem("lez_ipa_homographs");
+        customHomographs = savedHom ? JSON.parse(savedHom) : {};
+      } catch (e) { customHomographs = {}; }
+
+      try {
+        const savedUnasp = localStorage.getItem("lez_ipa_unaspirated");
+        customUnaspirated = savedUnasp ? JSON.parse(savedUnasp) : [];
+      } catch (e) { customUnaspirated = []; }
+
+      try {
+        const savedExp = localStorage.getItem("lez_ipa_explicit");
+        customExplicitPhonetic = savedExp ? JSON.parse(savedExp) : {};
+      } catch (e) { customExplicitPhonetic = {}; }
+
+      updateLexiconUI();
+    }
+
+    function saveLexicon() {
+      try {
+        localStorage.setItem("lez_ipa_lexicon", JSON.stringify(lexiconOverrides));
+        localStorage.setItem("lez_ipa_homographs", JSON.stringify(customHomographs));
+        localStorage.setItem("lez_ipa_unaspirated", JSON.stringify(customUnaspirated));
+        localStorage.setItem("lez_ipa_explicit", JSON.stringify(customExplicitPhonetic));
+      } catch (e) {}
+      updateLexiconUI();
+      updateTranscription();
+    }
+
+    function getConfig() {
+      return {
+        mark_stress: document.getElementById("cfg-mark-stress").checked,
+        default_initial_aspiration: document.getElementById("cfg-default-initial-asp").checked,
+        enable_syncope: document.getElementById("cfg-enable-syncope").checked,
+        nasalize_vn: document.getElementById("cfg-nasalize-vn").checked,
+        metathesize_final_w: document.getElementById("cfg-metathesize-final-w").checked,
+        drop_labial_before_rounded: document.getElementById("cfg-drop-labial").checked,
+        contract_aj: document.getElementById("cfg-contract-aj").checked,
+        pre1962_digraphs: document.getElementById("cfg-pre1962-digraphs").checked,
+        palatalize_x: document.getElementById("cfg-palatalize-x").checked,
+        reduce_pretonic_e: document.getElementById("cfg-reduce-pretonic-e").checked,
+        round_a_after_w: document.getElementById("cfg-round-a").value,
+        latin_qh: document.getElementById("cfg-latin-qh")?.value || "qh"
+      };
+    }
+
+    function resetConfig() {
+      document.getElementById("cfg-mark-stress").checked = true;
+      document.getElementById("cfg-default-initial-asp").checked = true;
+      document.getElementById("cfg-enable-syncope").checked = true;
+      document.getElementById("cfg-nasalize-vn").checked = true;
+      document.getElementById("cfg-metathesize-final-w").checked = true;
+      document.getElementById("cfg-drop-labial").checked = false;
+      document.getElementById("cfg-contract-aj").checked = false;
+      document.getElementById("cfg-pre1962-digraphs").checked = true;
+      document.getElementById("cfg-palatalize-x").checked = false;
+      document.getElementById("cfg-reduce-pretonic-e").checked = false;
+      document.getElementById("cfg-round-a").value = "none";
+      const qhEl = document.getElementById("cfg-latin-qh");
+      if (qhEl) qhEl.value = "qh";
+      const modeEl = document.getElementById("cfg-display-mode");
+      if (modeEl) modeEl.value = "narrow";
+      updateTranscription();
+      showToast("Настройки сброшены по умолчанию");
+    }
+
+    function onConfigChange() {
+      updateTranscription();
+    }
+
+    // =========================================================================
+    // 4. UI-ОБРАБОТЧИКИ ВКЛАДКИ «ТРАНСКРИБАТОР»
+    // =========================================================================
+
+    function setOccurrenceAspiration(choiceKey, aspirated) {
+      wordOccurrenceChoices[choiceKey] = Boolean(aspirated);
+      updateTranscription();
+    }
+
+    function handleOccurrenceClick(e) {
+      const btn = e.target.closest("button[data-action='set-occ']");
+      if (!btn) return;
+      setOccurrenceAspiration(btn.dataset.choiceKey, btn.dataset.asp === "true");
+    }
+
+    function handleLexiconActionClick(e) {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const word = btn.dataset.word;
+      if (!word) return;
+      if (btn.dataset.action === "remove-hom") removeCustomHomograph(word);
+      else if (btn.dataset.action === "remove-unasp") removeCustomUnaspirated(word);
+      else if (btn.dataset.action === "remove-lex") removeLexiconEntry(word);
+    }
+
+    function renderHomographBar(words) {
+      const bar = document.getElementById("homograph-bar");
+      const itemsEl = document.getElementById("homograph-bar-items");
+      const titleEl = document.getElementById("homograph-bar-title");
+
+      const found = words.filter(w => w.homographOptions && w.homographOptions.length >= 2);
+      if (found.length === 0) {
+        bar.classList.add("hidden");
+        itemsEl.innerHTML = "";
+        return;
+      }
+
+      bar.classList.remove("hidden");
+      titleEl.textContent = `Найдено омографов: ${found.length} — выберите нужное значение:`;
+
+      itemsEl.innerHTML = found.map((w) => {
+        const buttons = w.homographOptions.map((opt) => {
+          const isActive = w.initialAspirated === Boolean(opt.aspirated);
+          const cls = isActive
+            ? "bg-amber-600 text-white border-amber-700 shadow-sm"
+            : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-amber-300/80 dark:border-amber-700/70 hover:bg-amber-100 dark:hover:bg-amber-900/50";
+          return `<button type="button" data-action="set-occ" data-choice-key="${escapeHtml(w.choiceKey)}" data-asp="${Boolean(opt.aspirated)}"
+            class="px-2.5 py-1 text-xs rounded-lg border transition-colors ${cls}">
+            <span class="font-mono font-semibold">${escapeHtml(opt.pre1962)}</span> · ${escapeHtml(opt.gloss)}
+          </button>`;
+        }).join("");
+
+        return `<div class="inline-flex flex-wrap items-center gap-1.5 bg-white/80 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-xl border border-amber-200/80 dark:border-amber-800/60">
+          <span class="text-xs font-semibold text-amber-950 dark:text-amber-200 mr-0.5">${escapeHtml(w.original)}:</span>
+          ${buttons}
+        </div>`;
+      }).join("");
+    }
+
+    function updateTranscription() {
+      const inputEl = document.getElementById("lez-input");
+      const text = inputEl.value;
+      const cfg = getConfig();
+      const homographDict = getMergedHomographs();
+      const unaspiratedSet = getMergedUnaspiratedSet();
+      const explicitDict = getMergedExplicitPhonetic();
+      const result = transcribeText(
+        text,
+        cfg,
+        lexiconOverrides,
+        homographDict,
+        unaspiratedSet,
+        wordOccurrenceChoices,
+        explicitDict
+      );
+
+      const validChoices = {};
+      result.words.forEach((w) => {
+        if (wordOccurrenceChoices[w.choiceKey] !== undefined) {
+          validChoices[w.choiceKey] = wordOccurrenceChoices[w.choiceKey];
+        }
+      });
+      wordOccurrenceChoices = validChoices;
+
+      document.getElementById("output-narrow").textContent = result.narrow || "—";
+      document.getElementById("output-phonemic").textContent = result.phonemic || "—";
+      const latOutEl = document.getElementById("output-latin");
+      if (latOutEl) latOutEl.textContent = result.latin || "—";
+      const displayMode = document.getElementById("cfg-display-mode")?.value || "narrow";
+      document.getElementById("card-narrow")?.classList.toggle("hidden", displayMode !== "narrow");
+      document.getElementById("card-phonemic")?.classList.toggle("hidden", displayMode !== "phonemic");
+      renderHomographBar(result.words);
+
+      const tbody = document.getElementById("breakdown-tbody");
+      const countInfo = document.getElementById("word-count-info");
+      countInfo.textContent = `${result.words.length} ${pluralizeWords(result.words.length)}`;
+
+      if (result.words.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 dark:text-slate-500 text-sm">Введите лезгинский текст выше, чтобы увидеть пословный фонетический разбор</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = result.words.map((w) => {
+        const tagsHtml = w.rules.length > 0
+          ? w.rules.map(r => `<span class="inline-block px-2 py-0.5 text-xs font-medium rounded-md ${RULE_TAG_STYLES[r] || 'bg-slate-100 text-slate-700'}">${escapeHtml(r)}</span>`).join(" ")
+          : "";
+
+        let interactiveHtml = "";
+        if (w.homographOptions && w.homographOptions.length >= 2) {
+          interactiveHtml = `<div class="inline-flex flex-wrap gap-1 mr-1">` + w.homographOptions.map((opt) => {
+            const isActive = w.initialAspirated === Boolean(opt.aspirated);
+            const cls = isActive
+              ? "bg-amber-600 text-white border-amber-700"
+              : "bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900";
+            return `<button type="button" data-action="set-occ" data-choice-key="${escapeHtml(w.choiceKey)}" data-asp="${Boolean(opt.aspirated)}"
+              class="px-2 py-0.5 text-xs rounded-md border transition-colors ${cls}" title="Выбрать значение (${escapeHtml(opt.pre1962)})">
+              ${escapeHtml(opt.gloss)}
+            </button>`;
+          }).join("") + `</div>`;
+        } else if (w.isAmbiguousInitial && w.initialBase) {
+          const aspForm = ASPIRABLE[w.initialBase] || (w.initialBase + "ʰ");
+          interactiveHtml = `<button type="button"
+            data-action="set-occ" data-choice-key="${escapeHtml(w.choiceKey)}" data-asp="${!w.initialAspirated}"
+            title="Нажмите, чтобы переключить начальное придыхание (${w.initialBase} ↔ ${aspForm})"
+            class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono rounded-md border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-600 dark:text-slate-300 transition-colors mr-1">
+            ${w.initialAspirated ? `${aspForm} → ${w.initialBase}` : `${w.initialBase} → ${aspForm}`}
+          </button>`;
+        }
+
+        const rowHighlight = w.homographOptions
+          ? "bg-amber-50/40 dark:bg-amber-950/15 hover:bg-amber-50/80 dark:hover:bg-amber-950/30"
+          : "hover:bg-slate-50/80 dark:hover:bg-slate-800/40";
+
+        return `
+          <tr class="${rowHighlight} transition-colors">
+            <td class="py-2.5 px-4 font-medium text-slate-900 dark:text-slate-100">${escapeHtml(w.original)}</td>
+            <td class="py-2.5 px-4 ipa-text font-medium text-indigo-700 dark:text-indigo-300">${escapeHtml(w.latin || "")}</td>
+            <td class="py-2.5 px-4 ipa-text text-slate-600 dark:text-slate-300">/${escapeHtml(w.phonemic)}/</td>
+            <td class="py-2.5 px-4 ipa-text font-medium text-emerald-700 dark:text-emerald-300">[${escapeHtml(w.narrow)}]</td>
+            <td class="py-2.5 px-4"><div class="flex flex-wrap items-center gap-1">${interactiveHtml}${tagsHtml || (!interactiveHtml ? '<span class="text-xs text-slate-400">—</span>' : '')}</div></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function insertAtCursor(str) {
+      const el = document.getElementById("lez-input");
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const val = el.value;
+      el.value = val.slice(0, start) + str + val.slice(end);
+      el.selectionStart = el.selectionEnd = start + str.length;
+      el.focus();
+      updateTranscription();
+    }
+
+    function setExample(idx) {
+      wordOccurrenceChoices = {};
+      const el = document.getElementById("lez-input");
+      el.value = EXAMPLES[idx];
+      updateTranscription();
+    }
+
+    function clearInput() {
+      wordOccurrenceChoices = {};
+      document.getElementById("lez-input").value = "";
+      updateTranscription();
+    }
+
+    // =========================================================================
+    // 5. ВКЛАДКА «ДАТАСЕТ (JSON / CSV)»
+    // =========================================================================
+
+    function loadSampleDataset() {
+      document.getElementById("dataset-input").value = JSON.stringify(SAMPLE_DATASET, null, 2);
+      document.getElementById("dataset-key-input").value = "text_lez";
+      showToast("Загружен пример из 10 лезгинских текстов");
+    }
+
+    function handleDatasetFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById("dataset-input").value = e.target.result;
+        showToast(`Файл «${file.name}» загружен`);
+      };
+      reader.readAsText(file, "UTF-8");
+      event.target.value = "";
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field);
+            field = "";
+          } else if (ch === "\n" || (ch === "\r" && next === "\n")) {
+            if (ch === "\r") i++;
+            row.push(field);
+            if (row.some(c => c.trim() !== "")) rows.push(row);
+            row = [];
+            field = "";
+          } else if (ch !== "\r") {
+            field += ch;
+          }
+        }
+      }
+      if (field !== "" || row.length > 0) {
+        row.push(field);
+        if (row.some(c => c.trim() !== "")) rows.push(row);
+      }
+      if (rows.length < 2) throw new Error("CSV должен содержать заголовок и минимум 1 строку");
+      const headers = rows[0].map(h => h.trim());
+      return rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = r[idx] !== undefined ? r[idx] : ""; });
+        return obj;
+      });
+    }
+
+    function parseDatasetInput(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) throw new Error("Поле датасета пустое");
+      if (trimmed.startsWith("[")) {
+        const parsed = JSON.parse(trimmed);
+        if (!Array.isArray(parsed)) throw new Error("Ожидался JSON-массив объектов");
+        return parsed;
+      }
+      if (trimmed.startsWith("{")) {
+        const lines = trimmed.split(/\r?\n/).filter(l => l.trim() !== "");
+        return lines.map(l => JSON.parse(l));
+      }
+      return parseCSV(trimmed);
+    }
+
+    function processDataset() {
+      const raw = document.getElementById("dataset-input").value;
+      const keyName = document.getElementById("dataset-key-input").value.trim() || "text_lez";
+      const cfg = getConfig();
+
+      try {
+        const records = parseDatasetInput(raw);
+        if (records.length === 0) throw new Error("Датасет не содержит записей");
+
+        const homDict = getMergedHomographs();
+        const unaspSet = getMergedUnaspiratedSet();
+        const explicitDict = getMergedExplicitPhonetic();
+        processedDataset = records.map(rec => {
+          const text = rec[keyName] !== undefined ? String(rec[keyName]) : "";
+          const res = transcribeText(text, cfg, lexiconOverrides, homDict, unaspSet, null, explicitDict);
+          return {
+            ...rec,
+            latin: res.latin,
+            ipa_phonemic: res.phonemic,
+            ipa_narrow: res.narrow
+          };
+        });
+
+        renderDatasetPreview(processedDataset);
+        document.getElementById("dataset-download-bar").classList.remove("hidden");
+        document.getElementById("dataset-preview-card").classList.remove("hidden");
+        showToast(`Успешно обработано записей: ${processedDataset.length}`);
+      } catch (err) {
+        showToast(`Ошибка разбора: ${err.message}`, true);
+      }
+    }
+
+    function renderDatasetPreview(data) {
+      const keys = Object.keys(data[0]);
+      document.getElementById("dataset-rows-count").textContent = `Всего строк: ${data.length}`;
+      document.getElementById("dataset-preview-thead").innerHTML =
+        `<tr>${keys.map(k => `<th class="py-2.5 px-3 font-semibold whitespace-nowrap">${escapeHtml(k)}</th>`).join("")}</tr>`;
+
+      document.getElementById("dataset-preview-tbody").innerHTML = data.map(row =>
+        `<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">${keys.map(k => {
+          const isIpa = k === "ipa_narrow" || k === "ipa_phonemic";
+          const cls = k === "ipa_narrow"
+            ? "ipa-text text-emerald-700 dark:text-emerald-300 font-medium"
+            : isIpa ? "ipa-text text-slate-600 dark:text-slate-300" : "text-slate-800 dark:text-slate-200";
+          return `<td class="py-2.5 px-3 align-top max-w-xs break-words ${cls}">${escapeHtml(String(row[k] ?? ""))}</td>`;
+        }).join("")}</tr>`
+      ).join("");
+    }
+
+    function downloadDataset(format) {
+      if (!processedDataset.length) return;
+      let content = "";
+      let mime = "text/plain;charset=utf-8";
+      let ext = format;
+
+      if (format === "json") {
+        content = JSON.stringify(processedDataset, null, 2);
+        mime = "application/json;charset=utf-8";
+      } else if (format === "jsonl") {
+        content = processedDataset.map(r => JSON.stringify(r)).join("\n");
+        mime = "application/x-ndjson;charset=utf-8";
+      } else if (format === "csv") {
+        const keys = Object.keys(processedDataset[0]);
+        const escCsv = (v) => {
+          const s = String(v ?? "");
+          return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const lines = [
+          keys.map(escCsv).join(","),
+          ...processedDataset.map(r => keys.map(k => escCsv(r[k])).join(","))
+        ];
+        content = "\uFEFF" + lines.join("\n");
+        mime = "text/csv;charset=utf-8";
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lezgian_ipa_dataset.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Скачан файл lezgian_ipa_dataset.${ext}`);
+    }
+
+    // =========================================================================
+    // 6. МОДАЛКА СЛОВАРЯ, ОМОГРАФОВ И ИМПОРТА JSON 1950 Г.
+    // =========================================================================
+
+    function switchModalTab(tab) {
+      const tabs = ["homographs", "unaspirated", "overrides"];
+      const activeCls = ["border-emerald-600", "text-emerald-700", "dark:text-emerald-300"];
+      const idleCls = ["border-transparent", "text-slate-500", "dark:text-slate-400"];
+
+      tabs.forEach((t) => {
+        const panel = document.getElementById(`modal-panel-${t}`);
+        const btn = document.getElementById(`modal-tab-${t}`);
+        const isActive = t === tab;
+        panel.classList.toggle("hidden", !isActive);
+        if (isActive) {
+          btn.classList.add(...activeCls);
+          btn.classList.remove(...idleCls);
+        } else {
+          btn.classList.remove(...activeCls);
+          btn.classList.add(...idleCls);
+        }
+      });
+    }
+
+    function openLexiconModal(initialTab = "homographs") {
+      const m = document.getElementById("lexicon-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      switchModalTab(initialTab);
+      updateLexiconUI();
+    }
+
+    function closeLexiconModal() {
+      const m = document.getElementById("lexicon-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function importDictObject(parsed) {
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Ожидался JSON-объект словаря");
+      }
+      const entries = Object.entries(parsed);
+      if (entries.length === 0) throw new Error("JSON-файл пуст");
+
+      let addedHom = 0;
+      let addedUnasp = 0;
+      let addedExp = 0;
+      let addedLex = 0;
+      const unaspSet = new Set(customUnaspirated);
+
+      // Первый проход: омографы (приоритетный тип записей)
+      for (const [rawKey, val] of entries) {
+        const key = normalizePalochka(String(rawKey).trim()).toLowerCase().replace(/\u0301/g, "");
+        if (!key) continue;
+        if (Array.isArray(val) && val.length >= 2 && val[0] && typeof val[0].gloss === "string") {
+          customHomographs[key] = val;
+          unaspSet.delete(key);
+          addedHom++;
+        }
+      }
+
+      const mergedHoms = getMergedHomographs();
+
+      // Второй проход: непридыхательные, фонетические пометы 1966 г. и точные МФА
+      for (const [rawKey, val] of entries) {
+        const key = normalizePalochka(String(rawKey).trim()).toLowerCase().replace(/\u0301/g, "");
+        if (!key) continue;
+
+        if (Array.isArray(val)) continue;
+
+        // Формат unaspirated_initial*.json
+        if (val && typeof val === "object" && typeof val.pre1962 === "string") {
+          if (!mergedHoms[key] && !BUILTIN_UNASPIRATED_INITIAL.has(key) && !unaspSet.has(key)) {
+            unaspSet.add(key);
+            addedUnasp++;
+          }
+        }
+        // Формат aspirated_explicit_1966.json / medial_annotations_1966.json
+        else if (val && typeof val === "object" && typeof val.phonetic === "string") {
+          if (!mergedHoms[key]) {
+            const phVal = normalizePalochka(String(val.phonetic).trim()).toLowerCase();
+            if (phVal) {
+              const cur = customExplicitPhonetic[key] || BUILTIN_EXPLICIT_PHONETIC[key];
+              const curHasH = cur && /[hʰ]/.test(cur);
+              const newHasH = /[hʰ]/.test(phVal);
+              // Литературная помета [h] имеет приоритет над диалектным удвоением (напр. акахьун)
+              if (!cur || newHasH || !curHasH) {
+                if (BUILTIN_EXPLICIT_PHONETIC[key] !== phVal && customExplicitPhonetic[key] !== phVal) {
+                  customExplicitPhonetic[key] = phVal;
+                  addedExp++;
+                }
+              }
+            }
+          }
+        }
+        // Формат точных МФА-переопределений { "слово": "ipa" }
+        else if (typeof val === "string") {
+          lexiconOverrides[key] = val;
+          addedLex++;
+        }
+      }
+
+      customUnaspirated = Array.from(unaspSet).filter(w => !mergedHoms[w]);
+      saveLexicon();
+      return { addedHom, addedUnasp, addedExp, addedLex };
+    }
+
+    function handleDictJsonImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const { addedHom, addedUnasp, addedExp, addedLex } = importDictObject(parsed);
+
+          const parts = [];
+          if (addedHom) parts.push(`омографов: ${addedHom}`);
+          if (addedUnasp) parts.push(`непридыхательных: ${addedUnasp}`);
+          if (addedExp) parts.push(`помет 1966 г.: ${addedExp}`);
+          if (addedLex) parts.push(`МФА-исключений: ${addedLex}`);
+          showToast(parts.length ? `Импортировано — ${parts.join(", ")}` : "Новых записей не найдено");
+
+          if (addedUnasp && !addedHom) switchModalTab("unaspirated");
+        } catch (err) {
+          showToast(`Ошибка импорта JSON: ${err.message}`, true);
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+      event.target.value = "";
+    }
+
+    function addCustomHomograph() {
+      const wordEl = document.getElementById("hom-word-input");
+      const unaspEl = document.getElementById("hom-unasp-input");
+      const aspEl = document.getElementById("hom-asp-input");
+
+      const w = normalizePalochka(wordEl.value.trim()).toLowerCase().replace(/\u0301/g, "");
+      const glossUnasp = unaspEl.value.trim();
+      const glossAsp = aspEl.value.trim();
+
+      if (!w || !glossUnasp || !glossAsp) {
+        showToast("Заполните слово и оба значения", true);
+        return;
+      }
+      if (!"кптцч".includes(w[0]) || (w.length > 1 && "Ӏъь".includes(w[1]))) {
+        showToast("Омограф по придыханию должен начинаться на к, п, т, ц или ч", true);
+        return;
+      }
+
+      customHomographs[w] = [
+        { gloss: glossUnasp, pre1962: w[0] + w, aspirated: false },
+        { gloss: glossAsp, pre1962: w, aspirated: true }
+      ];
+      wordEl.value = "";
+      unaspEl.value = "";
+      aspEl.value = "";
+      saveLexicon();
+      showToast(`Добавлен омограф: ${w}`);
+    }
+
+    function removeCustomHomograph(word) {
+      delete customHomographs[word];
+      saveLexicon();
+      showToast(`Удалён пользовательский омограф: ${word}`);
+    }
+
+    function addCustomUnaspirated() {
+      const inputEl = document.getElementById("unasp-word-input");
+      const w = normalizePalochka(inputEl.value.trim()).toLowerCase().replace(/\u0301/g, "");
+      if (!w) return;
+      if (!"кптцч".includes(w[0]) || (w.length > 1 && "Ӏъь".includes(w[1]))) {
+        showToast("Слово должно начинаться на к, п, т, ц или ч", true);
+        return;
+      }
+      if (!customUnaspirated.includes(w) && !BUILTIN_UNASPIRATED_INITIAL.has(w)) {
+        customUnaspirated.push(w);
+        saveLexicon();
+        showToast(`Добавлено в непридыхательные: ${w}`);
+      }
+      inputEl.value = "";
+    }
+
+    function removeCustomUnaspirated(word) {
+      customUnaspirated = customUnaspirated.filter(w => w !== word);
+      saveLexicon();
+    }
+
+    function addLexiconEntry() {
+      const wordEl = document.getElementById("lex-word-input");
+      const ipaEl = document.getElementById("lex-ipa-input");
+      const w = normalizePalochka(wordEl.value.trim()).toLowerCase().replace(/\u0301/g, "");
+      const ipa = ipaEl.value.trim();
+      if (!w || !ipa) {
+        showToast("Заполните оба поля: слово и МФА", true);
+        return;
+      }
+      lexiconOverrides[w] = ipa;
+      wordEl.value = "";
+      ipaEl.value = "";
+      saveLexicon();
+      showToast(`Добавлено: ${w} → ${ipa}`);
+    }
+
+    function removeLexiconEntry(word) {
+      delete lexiconOverrides[word];
+      saveLexicon();
+    }
+
+    function clearLexicon() {
+      lexiconOverrides = {};
+      customHomographs = {};
+      customUnaspirated = [];
+      customExplicitPhonetic = {};
+      saveLexicon();
+      showToast("Пользовательские записи очищены (встроенные базы 1950–1966 гг. сохранены)");
+    }
+
+    function updateLexiconUI() {
+      const entries = Object.entries(lexiconOverrides);
+      const mergedHom = getMergedHomographs();
+      const homEntries = Object.entries(mergedHom).sort((a, b) => a[0].localeCompare(b[0], "ru"));
+      const mergedUnasp = Array.from(getMergedUnaspiratedSet()).sort((a, b) => a.localeCompare(b, "ru"));
+      const explicitCount = Object.keys(getMergedExplicitPhonetic()).length;
+
+      document.getElementById("lexicon-count-badge").textContent = entries.length + homEntries.length + mergedUnasp.length + explicitCount;
+      document.getElementById("modal-overrides-count").textContent = entries.length;
+      document.getElementById("modal-homographs-count").textContent = homEntries.length;
+      document.getElementById("modal-unaspirated-count").textContent = mergedUnasp.length;
+
+      // 1. Список омографов
+      const homListEl = document.getElementById("homographs-list");
+      homListEl.innerHTML = homEntries.map(([w, opts]) => {
+        const isCustom = Boolean(customHomographs[w]);
+        const unaspOpt = opts.find(o => !o.aspirated) || opts[0];
+        const aspOpt = opts.find(o => o.aspirated) || opts[1] || opts[0];
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white dark:bg-slate-900 text-xs sm:text-sm">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(w)}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                <span class="font-mono font-medium">${escapeHtml(unaspOpt.pre1962)}</span> — ${escapeHtml(unaspOpt.gloss)}
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300">
+                <span class="font-mono font-medium">${escapeHtml(aspOpt.pre1962)}</span> (ʰ) — ${escapeHtml(aspOpt.gloss)}
+              </span>
+            </div>
+            ${isCustom
+              ? `<button type="button" data-action="remove-hom" data-word="${escapeHtml(w)}" class="text-xs text-rose-500 hover:text-rose-700 font-medium">Удалить</button>`
+              : `<span class="text-[11px] text-slate-400">1950–66 гг.</span>`
+            }
+          </div>
+        `;
+      }).join("");
+
+      // 2. Список непридыхательных начальных слов
+      const unaspListEl = document.getElementById("unaspirated-list");
+      unaspListEl.innerHTML = mergedUnasp.map((w) => {
+        const isCustom = customUnaspirated.includes(w);
+        if (isCustom) {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+            ${escapeHtml(w)}
+            <button type="button" data-action="remove-unasp" data-word="${escapeHtml(w)}" class="text-emerald-600 hover:text-rose-600 font-bold" title="Удалить">×</button>
+          </span>`;
+        }
+        return `<span class="inline-block px-2 py-0.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(w)}</span>`;
+      }).join("");
+
+      // 3. Список точных МФА-исключений
+      const listEl = document.getElementById("lexicon-list");
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Список пуст. Добавьте слова с особым произношением, например: <span class="font-mono">пис → pʰis</span></div>`;
+        return;
+      }
+      listEl.innerHTML = entries.map(([w, ipa]) => `
+        <div class="flex items-center justify-between px-3.5 py-2.5 bg-white dark:bg-slate-900 text-sm">
+          <div class="flex items-center gap-2">
+            <span class="font-medium text-slate-800 dark:text-slate-100">${escapeHtml(w)}</span>
+            <span class="text-slate-400">→</span>
+            <span class="ipa-text text-emerald-700 dark:text-emerald-300 font-medium">${escapeHtml(ipa)}</span>
+          </div>
+          <button type="button" data-action="remove-lex" data-word="${escapeHtml(w)}" class="text-xs text-rose-500 hover:text-rose-700 font-medium">Удалить</button>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 7. ОБЩИЕ УТИЛИТЫ
+    // =========================================================================
+
+    function switchTab(tab) {
+      const isTrans = tab === "transcriber";
+      document.getElementById("view-transcriber").classList.toggle("hidden", !isTrans);
+      document.getElementById("view-dataset").classList.toggle("hidden", isTrans);
+
+      const btnT = document.getElementById("tab-btn-transcriber");
+      const btnD = document.getElementById("tab-btn-dataset");
+      const activeCls = ["bg-white", "dark:bg-slate-700", "text-emerald-700", "dark:text-emerald-300", "shadow-sm"];
+      const idleCls = ["text-slate-600", "dark:text-slate-300"];
+
+      if (isTrans) {
+        btnT.classList.add(...activeCls); btnT.classList.remove(...idleCls);
+        btnD.classList.remove(...activeCls); btnD.classList.add(...idleCls);
+      } else {
+        btnD.classList.add(...activeCls); btnD.classList.remove(...idleCls);
+        btnT.classList.remove(...activeCls); btnT.classList.add(...idleCls);
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle("dark");
+      try { localStorage.setItem("lez_ipa_theme", isDark ? "dark" : "light"); } catch (e) {}
+    }
+
+    async function copyText(elementId, btnEl) {
+      const text = document.getElementById(elementId).textContent;
+      if (!text || text === "—") return;
+
+      const markCopied = () => {
+        const span = btnEl && btnEl.querySelector ? btnEl.querySelector("span") : null;
+        if (span) {
+          const orig = span.textContent;
+          span.textContent = "Скопировано!";
+          setTimeout(() => { span.textContent = orig; }, 1400);
+        }
+        showToast("Транскрипция скопирована в буфер обмена");
+      };
+
+      if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(text);
+          markCopied();
+          return;
+        } catch (e) {}
+      }
+
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        markCopied();
+      } catch (e) {
+        showToast("Не удалось скопировать", true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(message, isError = false) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg border transition-all duration-200 ${
+        isError
+          ? "bg-rose-600 text-white border-rose-700"
+          : "bg-slate-900 dark:bg-emerald-700 text-white border-slate-800 dark:border-emerald-600"
+      }`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 200);
+      }, 2500);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function pluralizeWords(n) {
+      const mod10 = n % 10, mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return "слово";
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "слова";
+      return "слов";
+    }
+
+    // Инициализация
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        if (localStorage.getItem("lez_ipa_theme") === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+
+      loadLexicon();
+      document.getElementById("homograph-bar-items")?.addEventListener("click", handleOccurrenceClick);
+      document.getElementById("breakdown-tbody")?.addEventListener("click", handleOccurrenceClick);
+      document.getElementById("homographs-list")?.addEventListener("click", handleLexiconActionClick);
+      document.getElementById("unaspirated-list")?.addEventListener("click", handleLexiconActionClick);
+      document.getElementById("lexicon-list")?.addEventListener("click", handleLexiconActionClick);
+
+      const inputEl = document.getElementById("lez-input");
+      inputEl.value = EXAMPLES[0];
+      inputEl.addEventListener("input", updateTranscription);
+      updateTranscription();
+    });
+  </script>
+</body>
+</html>
